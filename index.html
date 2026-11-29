@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="images/icon.svg">
 <link rel="icon" type="image/png" href="images/icon.png">
 <link rel="apple-touch-icon" href="images/icon.png">
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}</script>
 <title>TetronOS: a whole computer, drawn in text</title>
 <meta name="description" content="TetronOS, a Linux system with no X11 and no Wayland: a terminal desktop, a browser and the tetron mesh VPN. Two flavors, Debian and NixOS. Download a beta ISO, or add the tetron suite to the computer you have.">
 <style>
