@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="images/icon.png">
 <script>try{var t=localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}</script>
 <title>TetronOS: a whole computer, drawn in text</title>
-<meta name="description" content="TetronOS, a Linux system with no X11 and no Wayland: a terminal desktop, a browser and the tetron mesh VPN. Two flavors, Debian and NixOS. Download a beta ISO, or add the tetron suite to the computer you have.">
+<meta name="description" content="TetronOS, a Linux system with no X11 and no Wayland: a terminal desktop, a browser and the tetron mesh VPN. Two flavors, Debian and NixOS, and a Raspberry Pi image. Download a beta, or add the tetron suite to the computer you have.">
 <style>
   :root { --bg:#0e1116; --surface:#161b22; --fg:#e6eaf0; --muted:#98a3b1; --border:#2a323d; --accent:#7ee0b0; --accent-2:#8fb8dc;
     --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace; --sans:system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
@@ -72,8 +72,11 @@
     <div class="card"><h3>NixOS flavor</h3><p>NixOS built from one flake: the whole system is declared in a file, every change is a new generation you can roll back.</p>
       <a class="btn" href="https://github.com/tetronos/tetron-nixos/releases/download/v0.15.9/tetronos-nixos-0.15.9-x86_64-linux.iso">Download the NixOS ISO (789 MB)</a>
       <p class="sub">A server-style live system with the installer. <a href="https://github.com/tetronos/tetron-nixos/releases/tag/v0.15.9">Release notes and SHA256</a>, source at <a href="https://github.com/tetronos/tetron-nixos">tetron-nixos</a>.</p></div>
+    <div class="card"><h3>Raspberry Pi</h3><p>The Server edition on Raspberry Pi OS Lite, as a card image. Put your user, Wi-Fi and a tetron invite in one file on the card, plug the Pi in, and it joins your mesh; no screen needed.</p>
+      <a class="btn" href="https://github.com/tetronos/tetron-raspberrypios/releases/latest">Download for Raspberry Pi</a>
+      <p class="sub">arm64, tested on the Raspberry Pi 5. Setup and SHA256 on the <a href="tetron-raspberrypios/">Raspberry Pi page</a>, source at <a href="https://github.com/tetronos/tetron-raspberrypios">tetron-raspberrypios</a>.</p></div>
   </div>
-  <p class="sub">Beta. amd64, BIOS and UEFI. Write an ISO to USB with <code>dd</code> or Ventoy, or boot it in a VM. <a href="tetron-os/">About TetronOS</a></p>
+  <p class="sub">Beta. ISOs: amd64, BIOS and UEFI; write one to USB with <code>dd</code> or Ventoy, or boot it in a VM. Raspberry Pi: write the image to a microSD card. <a href="tetron-os/">About TetronOS</a></p>
   <figure class="shot"><img src="images/tetronos-desktop.png?v=2" alt="The TetronOS desktop: the tetron-wm menu open, and the Tetron window listing the peers of a mesh network with how each one connects" width="1787" height="1122"></figure>
 </header>
 
@@ -136,6 +139,8 @@ extra-trusted-public-keys = tetron-nixos-cache-1:VZnNn/Hb0ytcL354uHPmQeZA0CZheII
       <div class="links"><a href="tetron-os/">site</a><a href="https://github.com/tetronos/tetron-os">repo</a></div></div>
     <div class="card"><h3>tetron-nixos</h3><p>The NixOS flavor of TetronOS, one flake: the live ISO and installer, and every part of the suite as a Nix package and NixOS module. In development.</p>
       <div class="links"><a href="https://github.com/tetronos/tetron-nixos">repo</a><a href="https://github.com/tetronos/tetron-nixos-cache">binary cache</a></div></div>
+    <div class="card"><h3>tetron-raspberrypios</h3><p>TetronOS Server for the Raspberry Pi: a card image on Raspberry Pi OS Lite, set up from a text file on the card or a setup screen, joins your mesh on the first boot. Beta.</p>
+      <div class="links"><a href="tetron-raspberrypios/">site</a><a href="https://github.com/tetronos/tetron-raspberrypios">repo</a></div></div>
     <div class="card"><h3>tetron</h3><p>Peer-to-peer mesh VPN on iroh and QUIC. Invite your machines; they reach each other directly and encrypted, with no central server.</p>
       <div class="links"><a href="tetron/">site</a><a href="https://github.com/tetronos/tetron">repo</a></div></div>
     <div class="card"><h3>tetron-wm</h3><p>A character-based desktop for the terminal, with tetron built in. Runs on the Linux console with no GUI, by mouse or keyboard.</p>
