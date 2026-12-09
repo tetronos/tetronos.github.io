@@ -85,7 +85,7 @@
   <p class="lede">tetron is the core of TetronOS and of every tool here. It joins your laptop, servers, home machines and phone into one encrypted peer-to-peer network, wherever they are: at home, at work, behind NAT, on mobile data. No account, and no central server in the path of your traffic.</p>
   <div class="grid" style="margin-top:1.4rem;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr))">
     <div class="card"><h3>Invite only</h3><p>Create a network, mint an invite key, join from the other machine. Invites are single-use and expire after 7 days by default.</p></div>
-    <div class="card"><h3>Direct and encrypted</h3><p>Peers connect straight to each other over QUIC, punching through NAT with <a href="https://iroh.computer">iroh</a>; a relay only helps them find each other, or carries encrypted traffic when no direct path exists.</p></div>
+    <div class="card"><h3>Direct and encrypted</h3><p>Peers connect straight to each other over QUIC, punching through NAT with <a href="https://iroh.computer">iroh</a>; a relay only helps them find each other, or carries encrypted traffic when no direct path exists. The key exchange is <a href="tetron/#security">post-quantum</a> (X25519 + ML-KEM-768).</p></div>
     <div class="card"><h3>Stable addresses</h3><p>Each machine gets a stable IPv4 and IPv6 address in every network, derived from its identity. ssh, file shares, web apps: any TCP or UDP program works.</p></div>
     <div class="card"><h3>Many networks, kept apart</h3><p>Each network gets its own interface and subnet. Co-coordinators keep it running when one machine is off; Tor and self-hosted relays are options.</p></div>
   </div>
