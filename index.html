@@ -38,6 +38,13 @@
   .card h3 { margin:0 0 .3rem; font:600 1rem var(--mono); }
   .card p { margin:0 0 .5rem; color:var(--muted); font-size:.93rem; }
   .card .links { font:.8rem var(--mono); display:flex; gap:12px; }
+  .grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .grid.three + .grid.three { margin-top:12px; }
+  @media (max-width:46rem) { .grid.three { grid-template-columns:1fr; } }
+  .card.star { border:2px solid var(--accent); display:flex; flex-direction:column; }
+  .card.star h3 { font-size:1.2rem; color:var(--accent); }
+  .card.star .links { margin-top:auto; padding-top:.4rem; align-items:center; }
+  .card.star .go { background:var(--accent); color:var(--bg); font-weight:600; border-radius:6px; padding:4px 14px; text-decoration:none; }
   .btn { display:inline-block; margin:1.4rem 8px 0 0; padding:10px 18px; border-radius:8px; background:var(--accent); color:var(--bg); font-weight:600; text-decoration:none; }
   .btn.ghost { background:none; color:var(--fg); border:1px solid var(--border); }
   .beta { display:inline-block; font:.72rem var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent); border-radius:99px; padding:2px 10px; margin:3rem 0 1rem; }
@@ -134,25 +141,25 @@ extra-trusted-public-keys = tetron-nixos-cache-1:VZnNn/Hb0ytcL354uHPmQeZA0CZheII
 
 <section id="projects"><div class="wrap">
   <h2>Projects</h2>
-  <div class="grid">
-    <div class="card"><h3>TetronOS (Debian)</h3><p>Debian 13 with no X11 and no Wayland: the kmscon console, the tetron-wm desktop, the tetron mesh and tetron-ladybird, as Server and Desktop editions. In development.</p>
-      <div class="links"><a href="tetron-os/">site</a><a href="https://github.com/tetronos/tetron-os">repo</a></div></div>
-    <div class="card"><h3>tetron-nixos</h3><p>The NixOS flavor of TetronOS, one flake: the live ISO and installer, and every part of the suite as a Nix package and NixOS module. In development.</p>
-      <div class="links"><a href="https://github.com/tetronos/tetron-nixos">repo</a><a href="https://github.com/tetronos/tetron-nixos-cache">binary cache</a></div></div>
-    <div class="card"><h3>tetron-raspberrypios</h3><p>TetronOS Server for the Raspberry Pi: a card image on Raspberry Pi OS Lite, set up from a text file on the card or a setup screen, joins your mesh on the first boot. Beta.</p>
-      <div class="links"><a href="tetron-raspberrypios/">site</a><a href="https://github.com/tetronos/tetron-raspberrypios">repo</a></div></div>
-    <div class="card"><h3>tetron</h3><p>Peer-to-peer mesh VPN on iroh and QUIC. Invite your machines; they reach each other directly and encrypted, with no central server.</p>
-      <div class="links"><a href="tetron/">site</a><a href="https://github.com/tetronos/tetron">repo</a></div></div>
-    <div class="card"><h3>tetron-wm</h3><p>A character-based desktop for the terminal, with tetron built in. Runs on the Linux console with no GUI, by mouse or keyboard.</p>
-      <div class="links"><a href="tetron-wm/">site</a><a href="https://github.com/tetronos/tetron-wm">repo</a></div></div>
-    <div class="card"><h3>tetron-webui</h3><p>Web dashboard for tetron, close to the full command line feature set.</p>
-      <div class="links"><a href="tetron-webui/GUIDE.html">guide</a><a href="https://github.com/tetronos/tetron-webui">repo</a></div></div>
+  <div class="grid three">
+    <div class="card star"><h3>tetron</h3><p>Peer-to-peer mesh VPN on iroh and QUIC. Invite your machines; they reach each other directly and encrypted, with no central server.</p>
+      <div class="links"><a class="go" href="tetron/">site</a><a href="https://github.com/tetronos/tetron">repo</a></div></div>
+    <div class="card star"><h3>tetron-wm</h3><p>A character-based desktop for the terminal, with tetron built in. Runs on the Linux console with no GUI, by mouse or keyboard.</p>
+      <div class="links"><a class="go" href="tetron-wm/">site</a><a href="https://github.com/tetronos/tetron-wm">repo</a></div></div>
+    <div class="card star"><h3>tetron-ladybird</h3><p>A web browser for the terminal built on the Ladybird engine: text as characters, pictures and video as real pixels on Kitty graphics terminals.</p>
+      <div class="links"><a class="go" href="tetron-ladybird/">site</a><a href="https://github.com/tetronos/tetron-ladybird">repo</a></div></div>
+  </div>
+  <div class="grid three">
     <div class="card"><h3>tetron-tui</h3><p>Terminal interface to control the tetron mesh.</p>
       <div class="links"><a href="https://github.com/tetronos/tetron-tui">repo</a></div></div>
     <div class="card"><h3>tetron-bmctui</h3><p>Server BMCs from the terminal: serial console, power control, sensors and event log over IPMI. Early development.</p>
       <div class="links"><a href="tetron-bmctui/">site</a><a href="https://github.com/tetronos/tetron-bmctui">repo</a></div></div>
-    <div class="card"><h3>tetron-ladybird</h3><p>A web browser for the terminal built on the Ladybird engine: text as characters, pictures and video as real pixels on Kitty graphics terminals. Early development.</p>
-      <div class="links"><a href="tetron-ladybird/">site</a><a href="https://github.com/tetronos/tetron-ladybird">repo</a></div></div>
+    <div class="card"><h3>casttui</h3><p>A Chromecast remote for the terminal: cast files, links, YouTube and web pages.</p>
+      <div class="links"><a href="casttui/">site</a><a href="https://github.com/tetronos/casttui">repo</a></div></div>
+  </div>
+  <div class="grid three">
+    <div class="card"><h3>tetron-webui</h3><p>Web dashboard for tetron, close to the full command line feature set.</p>
+      <div class="links"><a href="tetron-webui/GUIDE.html">guide</a><a href="https://github.com/tetronos/tetron-webui">repo</a></div></div>
     <div class="card"><h3>tetron-systray</h3><p>System tray icon for tetron.</p>
       <div class="links"><a href="https://github.com/tetronos/tetron-systray">repo</a></div></div>
     <div class="card"><h3>tetron-messageboard</h3><p>A message board hosted on your mesh, for the members of one tetron network.</p>
@@ -163,8 +170,6 @@ extra-trusted-public-keys = tetron-nixos-cache-1:VZnNn/Hb0ytcL354uHPmQeZA0CZheII
       <div class="links"><a href="https://github.com/tetronos/tetron-sync-receiver">repo</a></div></div>
     <div class="card"><h3>tetron-veilid</h3><p>Veilid build that adds a Veilid transport to tetron.</p>
       <div class="links"><a href="https://github.com/tetronos/tetron-veilid">repo</a></div></div>
-    <div class="card"><h3>casttui</h3><p>A Chromecast remote for the terminal: cast files, links, YouTube and web pages.</p>
-      <div class="links"><a href="casttui/">site</a><a href="https://github.com/tetronos/casttui">repo</a></div></div>
   </div>
 </div></section>
 
