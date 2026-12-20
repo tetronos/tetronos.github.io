@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="images/icon.svg">
+<link rel="icon" type="image/png" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<script>try{var t=localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}</script>
+<title>Shoulders of giants: the projects TetronOS is built on</title>
+<meta name="description" content="Thank you to the people whose free software tetron and TetronOS started from and are built on.">
+<style>
+  :root { --bg:#0e1116; --surface:#161b22; --fg:#e6eaf0; --muted:#98a3b1; --border:#2a323d; --accent:#7ee0b0; --accent-2:#8fb8dc;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace; --sans:system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f6f8fa; --surface:#ffffff; --fg:#1b222c; --muted:#556170; --border:#d5dce5;
+    --accent:#14744c; --accent-2:#2a5f8f; color-scheme:light; } }
+  :root[data-theme="light"] { --bg:#f6f8fa; --surface:#ffffff; --fg:#1b222c; --muted:#556170; --border:#d5dce5; --accent:#14744c; --accent-2:#2a5f8f; color-scheme:light; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 var(--sans); -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent-2); }
+  :focus-visible { outline:2px solid var(--accent-2); outline-offset:2px; }
+  .wrap { max-width:62rem; margin:0 auto; padding:0 16px; }
+  nav { border-bottom:1px solid var(--border); }
+  nav .wrap { display:flex; gap:16px; align-items:center; height:48px; font:.85rem var(--mono); }
+  nav .brand { display:flex; align-items:center; gap:8px; color:var(--accent); font-weight:700; margin-right:auto; text-decoration:none; }
+  nav .brand img { width:20px; height:20px; }
+  nav a { color:var(--muted); text-decoration:none; } nav a:hover { color:var(--fg); }
+  .tbtn { background:none; color:var(--muted); border:1px solid var(--border); border-radius:6px; padding:3px 10px; font:.75rem var(--mono); cursor:pointer; }
+  header { padding:3.5rem 0 2rem; }
+  h1 { font-size:clamp(2rem,7vw,3.4rem); line-height:1.05; letter-spacing:-.03em; margin:0 0 1rem; }
+  h1 em { font-style:normal; color:var(--accent); }
+  h2 { font-size:1.4rem; margin:0 0 .8rem; }
+  .lede { font-size:1.15rem; color:var(--muted); max-width:42rem; margin:0; }
+  section { padding:2.5rem 0; border-top:1px solid var(--border); }
+  pre { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:12px 14px; overflow-x:auto; font:.85rem/1.5 var(--mono); margin:.4rem 0 1.2rem; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(17rem,1fr)); gap:12px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
+  .card h3 { margin:0 0 .3rem; font:600 1rem var(--mono); }
+  .card p { margin:0 0 .5rem; color:var(--muted); font-size:.93rem; }
+  .card .links { font:.8rem var(--mono); display:flex; gap:12px; }
+  .grid.three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .grid.three + .grid.three { margin-top:12px; }
+  @media (max-width:46rem) { .grid.three { grid-template-columns:1fr; } }
+  .card.star { border:2px solid var(--accent); display:flex; flex-direction:column; }
+  .card.star h3 { font-size:1.2rem; color:var(--accent); }
+  .card.star .links { margin-top:auto; padding-top:.4rem; align-items:center; }
+  .card.star .go { background:var(--accent); color:var(--bg); font-weight:600; border-radius:6px; padding:4px 14px; text-decoration:none; }
+  .btn { display:inline-block; margin:1.4rem 8px 0 0; padding:10px 18px; border-radius:8px; background:var(--accent); color:var(--bg); font-weight:600; text-decoration:none; }
+  .btn.ghost { background:none; color:var(--fg); border:1px solid var(--border); }
+  .beta { display:inline-block; font:.72rem var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent); border-radius:99px; padding:2px 10px; margin:3rem 0 1rem; }
+  .shot { margin:2rem 0 0; border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .shot img { display:block; width:100%; height:auto; }
+  .sub { color:var(--muted); font-size:.88rem; margin:.8rem 0 0; }
+  .flavors { display:grid; grid-template-columns:repeat(auto-fit,minmax(18rem,1fr)); gap:12px; margin-top:1.4rem; }
+  .flavors .card .btn { margin-top:.6rem; }
+  .flavors .card .sub { margin-top:.6rem; }
+  footer { padding:2rem 0 3rem; border-top:1px solid var(--border); color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="./"><img src="images/icon.svg" alt="">tetronos</a>
+  <a href="tetron-os/">TetronOS</a>
+  <a href="./#tetron">tetron</a>
+  <a href="./#install">Install</a>
+  <a href="./#projects">Projects</a>
+  <a href="https://github.com/tetronos">GitHub</a>
+  <button class="tbtn" id="theme" type="button" aria-label="Toggle light and dark theme">theme</button>
+</div></nav>
+<header class="wrap" style="padding-top:3rem;padding-bottom:2.5rem">
+  <h1>Shoulders of <em>giants</em>.</h1>
+  <p class="lede">tetron and TetronOS did not start from nothing. They stand on the work of people who gave theirs away for everybody to use, read and change. Thank you.</p>
+</header>
+<main>
+<section><div class="wrap"><h2>What we build on</h2><p>Some gave us the code we began with, others do much of the work inside our tools and our system. All of them are great, in alphabetical order.</p><div class="grid"><div class="card"><h3>alacritty_terminal</h3><p>The terminal emulator of Alacritty, as a library.</p><p>The terminal inside the windows of <a href="tetron-wm/">tetron-wm</a>.</p><div class="links"><a href="https://github.com/alacritty/alacritty">project</a><span>Apache-2.0</span></div></div><div class="card"><h3>awesome-tuis</h3><p>A big list of programs for the terminal, by rothgar and contributors.</p><p>One of the lists our Store began with.</p><div class="links"><a href="https://github.com/rothgar/awesome-tuis">project</a></div></div><div class="card"><h3>catt</h3><p>Sends videos to a Chromecast from the command line.</p><p>Does the casting in <a href="casttui/">casttui</a>.</p><div class="links"><a href="https://github.com/skorokithakis/catt">project</a><span>BSD-2-Clause</span></div></div><div class="card"><h3>crossterm</h3><p>Terminal control for Rust.</p><p>Keys, mouse and colors in most of our programs.</p><div class="links"><a href="https://github.com/crossterm-rs/crossterm">project</a><span>MIT</span></div></div><div class="card"><h3>Debian</h3><p>The universal operating system.</p><p>The base of TetronOS.</p><div class="links"><a href="https://www.debian.org/">project</a><span>free software</span></div></div><div class="card"><h3>Debian Live</h3><p>The tools that make a Debian system start from a stick.</p><p>Makes our live ISOs possible.</p><div class="links"><a href="https://salsa.debian.org/live-team">project</a><span>free software</span></div></div><div class="card"><h3>ipmitool</h3><p>The command line tool for servers with IPMI.</p><p>Does the talking to the BMC in <a href="tetron-bmctui/">tetron-bmctui</a>.</p><div class="links"><a href="https://github.com/ipmitool/ipmitool">project</a><span>BSD</span></div></div><div class="card"><h3>iroh</h3><p>Direct encrypted connections between devices, by n0.</p><p>Connects the machines in tetron.</p><div class="links"><a href="https://github.com/n0-computer/iroh">project</a><span>Apache-2.0, MIT</span></div></div><div class="card"><h3>kmscon</h3><p>A virtual console on top of Linux graphics.</p><p>The fallback console of TetronOS.</p><div class="links"><a href="https://github.com/kmscon/kmscon">project</a><span>MIT</span></div></div><div class="card"><h3>Ladybird</h3><p>A truly independent web browser, with an engine of its own.</p><p>The engine inside <a href="tetron-ladybird/">tetron-ladybird</a>.</p><div class="links"><a href="https://github.com/LadybirdBrowser/ladybird">project</a><span>BSD-2-Clause</span></div></div><div class="card"><h3>libspec</h3><p>Specifications written as Python classes, by drhodes.</p><p>Holds the specifications of our projects.</p><div class="links"><a href="https://github.com/drhodes/libspec">project</a></div></div><div class="card"><h3>MeshCentral and MeshCommander</h3><p>Remote management by Ylian Saint-Hilaire and contributors, with the program <code>meshcmd</code>.</p><p>Makes the connections of <a href="tetron-amttui/">tetron-amttui</a>, and shows the screen of a machine.</p><div class="links"><a href="https://github.com/Ylianst/MeshCentral">project</a><span>Apache-2.0</span></div></div><div class="card"><h3>NetworkManager</h3><p>Wi-Fi and networks on Linux.</p><p>Runs the network in TetronOS.</p><div class="links"><a href="https://networkmanager.dev/">project</a><span>GPL and LGPL</span></div></div><div class="card"><h3>NixOS</h3><p>A Linux system declared in files.</p><p>The base of the <a href="tetron-nixos/">NixOS flavor</a>.</p><div class="links"><a href="https://nixos.org/">project</a><span>MIT</span></div></div><div class="card"><h3>PipeWire</h3><p>Sound and video on Linux.</p><p>Plays the sound in TetronOS.</p><div class="links"><a href="https://pipewire.org/">project</a><span>MIT</span></div></div><div class="card"><h3>ratatui</h3><p>User interfaces in the terminal, for Rust.</p><p>Draws the TetronOS installer.</p><div class="links"><a href="https://github.com/ratatui/ratatui">project</a><span>MIT</span></div></div><div class="card"><h3>Rayfish</h3><p>A peer-to-peer mesh VPN over iroh, without accounts or a control server.</p><p>The starting point of <a href="tetron/">tetron</a>.</p><div class="links"><a href="https://github.com/rayfish/rayfish">project</a><span>MPL-2.0</span></div></div><div class="card"><h3>sherpa-onnx</h3><p>Speech recognition that runs on your own computer.</p><p>Turns speech into text in tetron-stt.</p><div class="links"><a href="https://github.com/k2-fsa/sherpa-onnx">project</a><span>Apache-2.0</span></div></div><div class="card"><h3>Terminal Trove</h3><p>A showcase of terminal programs.</p><p>One of the lists our Store began with.</p><div class="links"><a href="https://terminaltrove.com/">project</a></div></div><div class="card"><h3>tuiui</h3><p>A window manager and desktop for the terminal, by jaylfc.</p><p>The starting point of <a href="tetron-wm/">tetron-wm</a>.</p><div class="links"><a href="https://github.com/jaylfc/tuiui">project</a><span>MIT</span></div></div><div class="card"><h3>urwid</h3><p>User interfaces in the terminal, for Python.</p><p>Draws the screen of <a href="casttui/">casttui</a>.</p><div class="links"><a href="https://github.com/urwid/urwid">project</a><span>LGPL-2.1</span></div></div><div class="card"><h3>VTium</h3><p>A modern terminal for the Linux console, with pictures.</p><p>The console of <a href="tetron-os/">TetronOS</a>.</p><div class="links"><a href="https://github.com/vtium/vtium">project</a><span>MIT</span></div></div></div></div></section>
+<section><div class="wrap"><p>And the Linux kernel, Rust, GRUB, systemd, <a href="https://hpjansson.org/chafa/">chafa</a> (pictures as text), <a href="https://www.nerdfonts.com/">Nerd Fonts</a> (icons), <a href="https://www.gnu.org/software/xorriso/">xorriso</a> (ISO images), <a href="https://sw.kovidgoyal.net/kitty/">kitty</a> (the graphics protocol that shows real pictures in a terminal), and the authors of every package and every terminal app in the Store. These projects are independent of ours and do not endorse it; mistakes in our versions are our own. Someone is missing, or something is wrong? <a href="https://github.com/tetronos/tetronos.github.io/issues">Please tell us</a>.</p></div></section>
+</main>
+<footer><div class="wrap">tetronos on GitHub: <a href="https://github.com/tetronos">github.com/tetronos</a></div></footer>
+
+<script>
+document.getElementById("theme").addEventListener("click", function () {
+  var r = document.documentElement, cur = r.getAttribute("data-theme");
+  if (!cur) cur = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  var next = cur === "light" ? "dark" : "light";
+  r.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch (e) {}
+});
+</script>
+</body>
+</html>
