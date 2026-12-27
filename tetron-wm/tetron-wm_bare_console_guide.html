@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tetron-wm on a Bare Console</title>
+<link rel="icon" type="image/svg+xml" href="images/icon.svg">
+<link rel="icon" type="image/png" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<script>try{var t=localStorage.getItem("theme");document.documentElement.setAttribute("data-theme",t==="dark"?"dark":"light")}catch(e){}</script>
+<style>
+  :root { --bg:#0e1116; --surface:#161b22; --surface-2:#1e252e; --fg:#e6eaf0; --muted:#98a3b1; --border:#2a323d;
+    --accent:#7ee0b0; --accent-2:#8fb8dc; --warn:#e0a96b; --bad:#e07b7b;
+    --code:var(--code); --nav-bg:rgba(14,17,22,.88); --us-bg:rgba(126,224,176,.07); --on-accent:#04130c; --shadow:var(--shadow); --shadow-lg:var(--shadow-lg);
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace; --sans:system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:dark; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#f6f8fa; --surface:#ffffff; --surface-2:#eaeef3; --fg:#1b222c; --muted:#556170; --border:#d5dce5;
+    --accent:#14744c; --accent-2:#2a5f8f; --warn:#955510; --bad:#b83a3a;
+    --code:#ffffff; --nav-bg:rgba(246,248,250,.9); --us-bg:rgba(20,116,76,.08); --on-accent:#ffffff; --shadow:rgba(30,45,70,.14); --shadow-lg:rgba(30,45,70,.2); color-scheme:light; } }
+  :root[data-theme="light"] { --bg:#f6f8fa; --surface:#ffffff; --surface-2:#eaeef3; --fg:#1b222c; --muted:#556170; --border:#d5dce5;
+    --accent:#14744c; --accent-2:#2a5f8f; --warn:#955510; --bad:#b83a3a;
+    --code:#ffffff; --nav-bg:rgba(246,248,250,.9); --us-bg:rgba(20,116,76,.08); --on-accent:#ffffff; --shadow:rgba(30,45,70,.14); --shadow-lg:rgba(30,45,70,.2); color-scheme:light; }
+  .tbtn { background:none; color:var(--muted); border:1px solid var(--border); border-radius:6px; padding:3px 10px; font:.75rem var(--mono); }
+  .tbtn:hover { color:var(--fg); border-color:var(--accent); }
+  :focus-visible { outline:2px solid var(--accent-2); outline-offset:2px; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.65 var(--sans); -webkit-font-smoothing:antialiased; }
+  a { color:var(--accent-2); }
+  .wrap { max-width:62rem; margin:0 auto; padding:0 20px; }
+  nav { position:sticky; top:0; z-index:10; background:var(--nav-bg); backdrop-filter:blur(8px); border-bottom:1px solid var(--border); }
+  nav .wrap { display:flex; gap:18px; align-items:center; height:48px; font-family:var(--mono); font-size:.85rem; }
+  nav .brand { color:var(--accent); font-weight:700; margin-right:auto; text-decoration:none; }
+  nav .crumb { display:flex; align-items:center; gap:6px; margin-right:auto; } nav .crumb .brand { margin-right:0; } nav .crumb .sep { color:var(--muted); }
+  nav a { color:var(--muted); text-decoration:none; } nav a:hover { color:var(--fg); }
+  nav .links { display:contents; }
+  h1 { font-size:clamp(2.2rem,7vw,4rem); line-height:1.05; letter-spacing:-.03em; margin:0 0 1rem; text-wrap:balance; }
+  h1 em { font-style:normal; color:var(--accent); }
+  h2 { font-size:clamp(1.5rem,4vw,2.1rem); letter-spacing:-.02em; margin:0 0 .5rem; text-wrap:balance; }
+  .eyebrow { font:.75rem var(--mono); letter-spacing:.14em; text-transform:uppercase; color:var(--accent); margin:0 0 1rem; }
+  .lede { font-size:1.2rem; color:var(--muted); max-width:40rem; margin:0 0 1.6rem; text-wrap:pretty; }
+  section { padding:4.5rem 0; border-top:1px solid var(--border); }
+  .hero { padding:4rem 0 3rem; border:0; }
+  .inst { font-size:clamp(1.5rem,4vw,2.2rem); font-weight:700; letter-spacing:.22em; text-align:center; margin:2.4rem 0 .9rem; color:var(--accent); }
+  .inst-sub { text-align:center; color:var(--muted); font-size:1.05rem; margin:-.5rem 0 1rem; }
+  .inspect { font:.8rem var(--mono); color:var(--muted); text-align:center; margin:.7rem auto 0; max-width:46rem; }
+  .inspect a { white-space:nowrap; }
+  .hero .install { margin-left:auto; margin-right:auto; }
+  .hero .pills { justify-content:center; }
+  .hero .sub { text-align:center; margin-left:auto; margin-right:auto; max-width:46rem; }
+  .hero .apk { justify-content:center; text-align:center; }
+  .hero .apk span { flex:0 1 auto; }
+  .install { display:flex; align-items:center; gap:10px; background:var(--code); border:1px solid var(--border); border-radius:10px; padding:12px 14px; font:.88rem var(--mono); max-width:46rem; }
+  .install code { flex:1; overflow-x:auto; white-space:nowrap; color:var(--fg); }
+  .install .p { color:var(--accent); }
+  button { font:inherit; cursor:pointer; }
+  .copy { background:var(--surface-2); color:var(--fg); border:1px solid var(--border); border-radius:6px; padding:5px 12px; font:.8rem var(--mono); }
+  .copy:hover { border-color:var(--accent); }
+  .sub { color:var(--muted); font-size:.88rem; margin:.7rem 0 0; }
+  .shot { margin-top:2.5rem; border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 30px 80px var(--shadow-lg); }
+  .shot img { display:block; width:100%; height:auto; }
+  .pills { display:flex; flex-wrap:wrap; gap:8px; margin-top:1.6rem; }
+  .pill { font:.78rem var(--mono); color:var(--muted); border:1px solid var(--border); border-radius:99px; padding:3px 12px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(15rem,1fr)); gap:14px; margin-top:2rem; }
+  .win { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .win .bar { display:flex; align-items:center; gap:6px; padding:7px 12px; background:var(--surface-2); border-bottom:1px solid var(--border); font:.75rem var(--mono); color:var(--muted); }
+  .win .bar i { width:9px; height:9px; border-radius:50%; background:var(--border); } .win .bar i:first-child { background:var(--bad); }
+  .win .body { padding:14px 16px; } .win p { margin:0; color:var(--muted); font-size:.93rem; } .win h3 { margin:0 0 .3rem; font-size:1.05rem; }
+  .cmp { width:100%; border-collapse:collapse; margin-top:2rem; font-size:.93rem; }
+  .cmp th, .cmp td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); vertical-align:top; }
+  .cmp th { font:.75rem var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); }
+  .cmp td:first-child { color:var(--muted); } .cmp .us { background:var(--us-bg); color:var(--fg); }
+  .cmp th.us { color:var(--accent); }
+  .tablewrap { overflow-x:auto; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:2rem; }
+  .two pre { margin:0; padding:14px 16px; background:var(--code); border:1px solid var(--border); border-radius:10px; font:.82rem/1.5 var(--mono); overflow-x:auto; color:var(--muted); }
+  .two h3 { margin:0 0 .5rem; font:.78rem var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+  .two .good h3 { color:var(--accent); }
+  .demo { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr); gap:40px; margin-top:2.5rem; align-items:start; }
+  .steps .step { min-height:60vh; display:flex; flex-direction:column; justify-content:center; opacity:.35; transition:opacity .3s; }
+  .steps .step.on { opacity:1; }
+  .step .n { font:.8rem var(--mono); color:var(--accent); }
+  .step h3 { font-size:1.5rem; margin:.2rem 0 .4rem; } .step p { color:var(--muted); margin:0; }
+  .step kbd { font:.8rem var(--mono); background:var(--surface-2); border:1px solid var(--border); border-radius:4px; padding:1px 6px; color:var(--fg); }
+  .stage { position:sticky; top:72px; }
+  .stage .frame { position:relative; border:1px solid var(--border); border-radius:12px; overflow:hidden; aspect-ratio:var(--ar,16/10); background:var(--code); box-shadow:0 20px 60px var(--shadow); }
+  .stage img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .45s; }
+  .stage img.on { opacity:1; }
+  .cap { font:.8rem var(--mono); color:var(--muted); margin-top:.6rem; text-align:center; }
+  .themes { display:grid; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); gap:12px; margin-top:2rem; }
+  .themes figure { margin:0; } .themes img { width:100%; display:block; border:1px solid var(--border); border-radius:8px; }
+  .themes figcaption { font:.78rem var(--mono); color:var(--muted); margin-top:.4rem; }
+  .vpn { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:40px; align-items:center; margin-top:2rem; }
+  .vpn ul { margin:0; padding:0; list-style:none; display:grid; gap:12px; }
+  .vpn li { color:var(--muted); padding-left:1.2rem; position:relative; } .vpn li b { color:var(--fg); font-weight:600; }
+  .vpn li::before { content:"\25CF"; position:absolute; left:0; color:var(--accent); font-size:.7rem; top:.35rem; }
+  .tray { background:var(--code); border:1px solid var(--border); border-radius:10px; font:.85rem/1.7 var(--mono); overflow:hidden; max-width:24rem; }
+  .tray .top { display:flex; gap:16px; padding:6px 14px; background:var(--surface-2); border-bottom:1px solid var(--border); color:var(--muted); } .tray .top .on { color:var(--accent); }
+  .tray .row { display:flex; justify-content:space-between; gap:12px; padding:2px 14px; } .tray .row span:last-child { color:var(--muted); }
+  .tray .hr { border-top:1px solid var(--border); margin:6px 0; } .tray .dir { color:var(--accent); } .tray .rel { color:var(--warn); }
+  .tray .pad { padding:8px 0; }
+  .tray .note { color:var(--muted); font-size:.72rem; padding:0 14px 8px; }
+  .btn { display:inline-block; margin-top:1.6rem; padding:10px 18px; border-radius:8px; background:var(--accent); color:var(--on-accent); font-weight:600; text-decoration:none; }
+  .btn.ghost { background:none; color:var(--fg); border:1px solid var(--border); margin-left:8px; }
+  footer { border-top:1px solid var(--border); padding:2.5rem 0 3rem; color:var(--muted); font-size:.88rem; }
+  footer a { margin-right:16px; display:inline-block; white-space:nowrap; }
+  @media (max-width:760px) {
+    .two, .demo, .vpn { grid-template-columns:1fr; }
+    .stage { position:sticky; top:48px; z-index:2; background:var(--bg); padding:8px 0; }
+    .steps .step { min-height:45vh; }
+    nav .links { display:none; }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .stage img, .steps .step { transition:none; } }
+/* ---- stack diagram ---- */
+  .stack { display: flex; flex-direction: column; gap: 6px; margin: 1.25rem 0 .5rem; }
+  .layer {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    padding: .85rem 1rem;
+    min-width: 0;
+  }
+  .layer.top { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent); }
+  .layer .lname { font-weight: 600; }
+  .layer .lname .tag {
+    font-family: var(--mono);
+    font-size: .72rem;
+    color: var(--muted);
+    font-weight: 400;
+    margin-left: .5rem;
+  }
+  .layer .ldesc { font-size: .92rem; color: var(--muted); margin-top: .15rem; }
+  .arrow { text-align: center; color: var(--muted); font-size: .8rem; font-family: var(--mono); }
+  .ground {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: .78rem;
+    color: var(--muted);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding-top: .3rem;
+  }
+
+  /* ---- callout ---- */
+  .note, .warn, .paths {
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 8px;
+    padding: .9rem 1.1rem;
+    margin: 1.25rem 0;
+    font-size: .95rem;
+  }
+  .note { border-left-color: var(--accent); }
+  .warn { border-left-color: var(--warn); }
+  .note .k, .warn .k {
+    font-family: var(--mono);
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    display: block;
+    margin-bottom: .3rem;
+  }
+  .note .k { color: var(--accent-ink); }
+  .warn .k { color: var(--warn); }
+  .note p:last-child, .warn p:last-child { margin-bottom: 0; }
+
+  .paths { display: grid; grid-template-columns: 1fr 1fr; gap: 0; padding: 0; overflow: hidden; }
+  .paths > div { padding: .9rem 1.1rem; min-width: 0; }
+  .paths > div + div { border-left: 1px solid var(--border); }
+  .paths h4 { font-family: var(--mono); font-size: .8rem; margin: 0 0 .35rem; color: var(--accent-ink); }
+  .paths p { font-size: .9rem; color: var(--muted); margin: 0; }
+  @media (max-width: 34rem) {
+    .paths { grid-template-columns: 1fr; }
+    .paths > div + div { border-left: 0; border-top: 1px solid var(--border); }
+  }
+
+  /* ---- code ---- */
+  figure.code { margin: 1rem 0; min-width: 0; }
+  figure.code figcaption {
+    font-family: var(--mono);
+    font-size: .74rem;
+    color: var(--muted);
+    margin-bottom: .35rem;
+    letter-spacing: .04em;
+  }
+  .codebox { position: relative; }
+  pre {
+    margin: 0;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+    overflow-x: auto;
+    font-family: var(--mono);
+    font-size: .85rem;
+    line-height: 1.6;
+    tab-size: 2;
+  }
+  pre .c { color: var(--code-dim); }     /* comment  */
+  pre .p { color: #7fb3d5; }             /* prompt   */
+  pre .r { color: #e2a76f; }             /* root #   */
+  .codebox .copy {
+    position: absolute;
+    top: .55rem; right: .55rem;
+    font-family: var(--mono);
+    font-size: .68rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--code-dim);
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 6px;
+    padding: .25rem .5rem;
+    cursor: pointer;
+  }
+  .codebox .copy:hover { color: var(--code-fg); }
+  .codebox .copy.ok { color: var(--good); border-color: var(--good); }
+
+  /* ---- misc lists ---- */
+  ul.clean { margin: 0 0 1rem; padding-left: 1.2rem; max-width: 42rem; }
+  ul.clean li { margin-bottom: .4rem; }
+
+  table.trouble { border-collapse: collapse; width: 100%; font-size: .92rem; }
+  .table-scroll { overflow-x: auto; margin: 1rem 0; }
+  table.trouble th, table.trouble td {
+    text-align: left; padding: .6rem .7rem; border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  table.trouble th { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+  table.trouble td:first-child { font-weight: 500; white-space: nowrap; }
+
+
+  /* ---- long-form guide on the index look: aliases for the guide's components ---- */
+  :root { --accent-ink:var(--accent-2); --good:var(--accent); --code-bg:#12161c; --code-fg:#e7ecf3; --code-dim:#7d8a9b; --radius:10px; }
+  .reading figure.code, .reading .stack, .reading .note, .reading .warn, .reading .paths, .reading .table-scroll { max-width:50rem; }
+  .reading section { padding:2.2rem 0; }
+  .reading h2 { font-size:1.5rem; margin:.25rem 0 1rem; }
+  .reading h2 .num { font-family:var(--mono); font-size:.95rem; color:var(--accent); margin-right:.6rem; font-weight:500; }
+  .reading h3 { font-size:1.08rem; font-weight:600; margin:1.6rem 0 .5rem; }
+  .reading p { margin:0 0 1rem; max-width:42rem; }
+  .reading .lede { max-width:40rem; } .reading .lede strong { color:var(--fg); font-weight:600; }
+  .reading a { text-underline-offset:2px; }
+  .mono-inline { font-family:var(--mono); font-size:.88em; background:var(--surface-2); border:1px solid var(--border); border-radius:5px; padding:.05em .4em; white-space:nowrap; }
+  @media (max-width:760px) { .mono-inline { white-space:normal; overflow-wrap:anywhere; } }
+  footer .credits { font-family:var(--mono); font-size:.8rem; line-height:2; margin-top:1rem; }
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <span class="crumb"><a class="org" href="https://tetronos.github.io/">tetronos</a><span class="sep">/</span><a class="brand" href="index.html">tetron-wm</a></span>
+  <span class="links"><a href="index.html">home</a><a href="themes.html">themes</a><a href="tetron-wm_theming_guide.html">theming guide</a></span>
+  <button class="tbtn" id="theme" type="button" aria-label="Switch between light and dark theme">light</button>
+<a href="https://github.com/tetronos/tetron-wm/releases">releases</a>
+</div></nav>
+
+<div class="wrap reading">
+  <header class="hero">
+    <p class="eyebrow">Linux console · KMS/DRM · no display server</p>
+    <h1>A mouse-driven desktop on a bare text console</h1>
+    <p class="lede"><strong>tetron-wm</strong> gives you floating windows, a taskbar, a real
+      pointer and real pictures on a Linux machine with no X11 and no Wayland. This walks through
+      <em>why</em> each piece is there, not just the commands, so you can build it, adapt it, and
+      explain it to someone else. The copy-paste companion is
+      <a href="SETUP_tetron-wm_bare_console_vtium_kmscon.html">SETUP_tetron-wm_bare_console_vtium_kmscon.md</a>.</p>
+  </header>
+
+  <section>
+    <h2>The problem: the kernel console is a bad terminal</h2>
+    <p>When a Linux box boots without a graphical server, you land on a <strong>kernel virtual
+      terminal</strong> (VT), the thing you reach with Ctrl+Alt+F3. It works, but it is a terminal
+      from another era: a fixed bitmap font, 16 colors, no mouse and no pictures. A desktop like
+      tetron-wm needs the opposite: 24-bit color for themes, a scalable font with box and block
+      glyphs for its window chrome, a pointer that both the desktop and the apps inside it can read,
+      and a way to show an image.</p>
+    <p>You could start X or Wayland just to host one terminal, but that drags in a display server,
+      a compositor and GPU drivers you did not want on a minimal box. There is a lighter layer that
+      sits exactly where the kernel VT sits and speaks all of it: a userspace console.
+      tetron-wm uses <strong>VTium</strong>, and <strong>kmscon</strong> where VTium is not available.</p>
+  </section>
+
+  <section>
+    <h2>The stack: who does what</h2>
+    <p>A userspace console draws straight onto the screen through the kernel's KMS/DRM interface. It
+      replaces the kernel VT as the thing you log in to, and it provides truecolor, real fonts, XKB
+      keyboard layouts and mouse-report passthrough. tetron-wm then runs <em>inside</em> it as an
+      ordinary full-screen program. No display server is involved at any layer.</p>
+
+    <div class="stack" role="img" aria-label="From top to bottom: tetron-wm runs inside VTium or kmscon, which draws through KMS/DRM onto the monitor.">
+      <div class="layer top">
+        <div class="lname">tetron-wm <span class="tag">your $SHELL replacement</span></div>
+        <div class="ldesc">Floating windows, top panel, taskbar, mouse. A normal TUI program.</div>
+      </div>
+      <div class="arrow">▲ runs inside ▲</div>
+      <div class="layer">
+        <div class="lname">VTium <span class="tag">userspace console</span></div>
+        <div class="ldesc">Truecolor · mouse passthrough · Kitty graphics and sixel for real pictures · XKB keyboards. kmscon fills this layer where VTium is not available (no pictures).</div>
+      </div>
+      <div class="arrow">▲ draws through ▲</div>
+      <div class="layer">
+        <div class="lname">KMS/DRM <span class="tag">kernel</span></div>
+        <div class="ldesc">Kernel mode-setting: hands the console the screen on your GPU, no X/Wayland needed.</div>
+      </div>
+      <div class="ground">▼ monitor ▼</div>
+    </div>
+    <p style="font-size:.92rem;color:var(--muted)">Over SSH none of this applies: your SSH client
+      <em>is</em> the terminal, so tetron-wm just runs in it directly. The console program is only
+      for sitting down at the physical machine.</p>
+  </section>
+
+  <section>
+    <h2>Which console: VTium first, kmscon as the fallback</h2>
+    <p><a href="https://github.com/vtium/vtium">VTium</a> is the console of TetronOS since v0.15.9.
+      It does everything kmscon does for tetron-wm and adds the <strong>Kitty graphics
+      protocol</strong>, so the wallpaper, the image viewer and app pictures show as real images, not
+      as colored cells. It also runs more consoles side by side, so other users get their own
+      login and tetron-wm on F4 and F5.</p>
+    <div class="paths">
+      <div>
+        <h4>VTium</h4>
+        <p>Debian 13+ and Ubuntu 24.04+ (amd64): the <span class="mono-inline">vtium</span> package
+          from the tetronos apt repository, or the <span class="mono-inline">.deb</span> of the latest
+          TetronOS release. Arch: the AUR package. Login <span class="mono-inline">TERM</span> is
+          <span class="mono-inline">xterm-vtium</span>.</p>
+      </div>
+      <div>
+        <h4>kmscon</h4>
+        <p>Everywhere else, and as a safety net: on a VT where VTium fails to start, it starts kmscon
+          instead when kmscon is installed. Truecolor and mouse, pictures as cells. Login
+          <span class="mono-inline">TERM</span> is <span class="mono-inline">xterm-256color</span>.</p>
+      </div>
+    </div>
+    <h3>Why a specific kmscon, not the one in your package manager</h3>
+    <p>Truecolor landed in kmscon 9.0, and mouse-report passthrough lives in the actively
+      <strong>maintained fork by Aetf</strong> (<a href="https://github.com/Aetf/kmscon">Aetf/kmscon</a>
+      + <a href="https://github.com/Aetf/libtsm">Aetf/libtsm</a>). The stock kmscon that older
+      distributions ship predates the mouse support. Debian trixie has the maintained line in
+      <strong>trixie-backports</strong> (kmscon 10 / libtsm4 4.7.1); on Ubuntu and Mint you build
+      the fork from source. kmscon has <strong>no <span class="mono-inline">--version</span>
+      flag</strong>; do not go looking for one.</p>
+  </section>
+
+  <section>
+    <h2>How a wallpaper appears on a text console</h2>
+    <p>A text console has no pixels to paint a photo with, so tetron-wm uses one of two tricks,
+      whichever the terminal supports.</p>
+    <p><strong>Real pictures (VTium, kitty, Ghostty).</strong> These terminals speak the Kitty
+      graphics protocol: tetron-wm sends the image itself, and the terminal draws it under the text.
+      The wallpaper is the real photo, and nothing extra is needed.</p>
+    <p><strong>Cell-art (kmscon, a raw VT, most other terminals).</strong> tetron-wm runs
+      <a href="https://hpjansson.org/chafa/">chafa</a>, which turns any JPEG or PNG into truecolor
+      cell-art: each character cell is filled with a block glyph in a foreground and background
+      color chosen to approximate that patch of the image. With 24-bit color and a few thousand
+      cells, the result reads as a photo from normal viewing distance. Without chafa the desktop
+      falls back to a solid color, with everything else intact.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">01</span>Install tetron-wm</h2>
+    <p>Grab the prebuilt binary into <span class="mono-inline">~/.local/bin</span>. The tag is read
+      from the GitHub "latest release" redirect rather than the rate-limited API.</p>
+    <figure class="code">
+      <figcaption>fetch the latest release binary</figcaption>
+      <div class="codebox"><pre><span class="p">$</span> mkdir -p ~/.local/bin
+<span class="p">$</span> tag=$(curl -fsSI https://github.com/tetronos/tetron-wm/releases/latest \
+      | awk 'tolower($1)=="location:"{print $2}' | tr -d '\r' | sed 's#.*/tag/##')
+<span class="p">$</span> target=x86_64-unknown-linux-gnu          <span class="c"># ARM64: aarch64-unknown-linux-gnu</span>
+<span class="p">$</span> curl -fsSL "https://github.com/tetronos/tetron-wm/releases/download/$tag/tetron-wm-$target.tar.gz" \
+      | tar -xz -C ~/.local/bin tetron-wm
+<span class="p">$</span> chmod +x ~/.local/bin/tetron-wm</pre></div>
+    </figure>
+    <p>There are binaries for x86_64 and aarch64 only. Then put it on your PATH:</p>
+    <figure class="code">
+      <figcaption>add to PATH (zsh; bash uses ~/.bash_profile)</figcaption>
+      <div class="codebox"><pre><span class="p">$</span> echo 'export PATH="$HOME/.local/bin:$PATH"' &gt;&gt; ~/.zprofile
+<span class="p">$</span> . ~/.zprofile &amp;&amp; which tetron-wm</pre></div>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="num">02</span>Install VTium</h2>
+    <p>Debian 13+ or Ubuntu 24.04+ (amd64). Take the <span class="mono-inline">.deb</span> from the
+      latest TetronOS release and check it against the release's
+      <span class="mono-inline">SHA256SUMS</span> (or <span class="mono-inline">apt-get install vtium</span>
+      when the tetronos apt repository is set up). On Arch: <span class="mono-inline">paru -S vtium</span>.</p>
+    <figure class="code">
+      <figcaption>download, verify, install</figcaption>
+      <div class="codebox"><pre><span class="p">$</span> cd /tmp
+<span class="p">$</span> u=https://github.com/tetronos/tetron-os/releases/latest/download
+<span class="p">$</span> curl -fsSLO "$u/SHA256SUMS"
+<span class="p">$</span> deb=$(awk '$2 ~ /^vtium_.*_amd64\.deb$/ {print $2; exit}' SHA256SUMS)
+<span class="p">$</span> curl -fsSLO "$u/$deb" &amp;&amp; grep " $deb\$" SHA256SUMS | sha256sum -c -
+<span class="r">#</span> apt-get install -y "./$deb" fonts-dejavu-core</pre></div>
+    </figure>
+    <p>Then configure it the way TetronOS does: log in through agetty (so
+      <span class="mono-inline">/etc/issue</span> shows and autologin works the same as on kmscon),
+      DejaVu Sans Mono at the same cell grid kmscon draws, and window ops allowed so tetron-wm can
+      change the console text size from Settings → Display.</p>
+    <figure class="code">
+      <figcaption>/etc/vtium/vtium.conf (set xkb-layout to yours)</figcaption>
+      <div class="codebox"><pre>login=/sbin/agetty --noclear - xterm-vtium
+xkb-layout=us
+font-name=/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf
+font-size=14
+display-dpi=72
+allow-window-ops
+touchpad-tap</pre></div>
+    </figure>
+    <p>VTium renders only fonts listed in <span class="mono-inline">/etc/vtium/batch.conf</span>, so
+      add DejaVu to its own list:</p>
+    <figure class="code">
+      <figcaption>/etc/vtium/batch.conf</figcaption>
+      <div class="codebox"><pre><span class="p">$</span> { ls -d /usr/share/vtium/fonts/* /usr/share/vtium/palettes/* /usr/share/vtium/pointers.svg 2&gt;/dev/null
+    echo /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf
+    echo /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf
+  } | sudo install -D -m 0644 /dev/stdin /etc/vtium/batch.conf</pre></div>
+    </figure>
+    <div class="note">
+      <span class="k">Or let the script do it</span>
+      <p><span class="mono-inline">install-vtium.sh</span> in the tetron-wm repo does all of step 02,
+        adds the kmscon fallback, and <span class="mono-inline">install-vtium.sh --check</span>
+        verifies the result. Drop <span class="mono-inline">touchpad-tap</span> if
+        <span class="mono-inline">vtium check-config /etc/vtium/vtium.conf</span> says your build does
+        not know it.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">03</span>Or: install the maintained kmscon</h2>
+    <p>Only where VTium is not available (or as its fallback). Pictures then need chafa:
+      <span class="mono-inline">apt-get install -y chafa</span>.</p>
+    <h3>Debian trixie, from backports</h3>
+    <figure class="code">
+      <figcaption>enable backports, then install kmscon + libtsm4</figcaption>
+      <div class="codebox"><pre><span class="r">#</span> tee /etc/apt/sources.list.d/trixie-backports.sources &gt;/dev/null &lt;&lt;'EOF'
+Types: deb
+URIs: http://deb.debian.org/debian
+Suites: trixie-backports
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+<span class="r">#</span> apt-get update
+<span class="r">#</span> apt-get install -y -t trixie-backports kmscon libtsm4
+<span class="r">#</span> apt-get install -y --no-install-recommends fonts-dejavu-core fonts-terminus</pre></div>
+    </figure>
+    <p>The <span class="mono-inline">-t trixie-backports</span> pin pulls libtsm4 4.7.1 to satisfy
+      kmscon 10 (plain trixie's older libtsm4 is rejected). kmscon lands at
+      <span class="mono-inline">/usr/bin/kmscon</span>.</p>
+
+    <h3>Ubuntu / Mint, from source</h3>
+    <figure class="code">
+      <figcaption>build dependencies + console fonts</figcaption>
+      <div class="codebox"><pre><span class="r">#</span> apt-get update
+<span class="r">#</span> apt-get install -y --no-install-recommends \
+    build-essential meson ninja-build pkg-config git ca-certificates \
+    libdrm-dev libegl-dev libgles-dev libgbm-dev libglib2.0-dev \
+    libpango1.0-dev libpixman-1-dev libsystemd-dev libudev-dev libxkbcommon-dev \
+    fonts-dejavu-core fonts-terminus</pre></div>
+    </figure>
+    <figure class="code">
+      <figcaption>libtsm first (kmscon links against it), then kmscon</figcaption>
+      <div class="codebox"><pre><span class="p">$</span> cd /tmp &amp;&amp; git clone --depth 1 https://github.com/Aetf/libtsm &amp;&amp; cd libtsm
+<span class="p">$</span> meson setup build --prefix=/usr/local --buildtype=release -Dc_args=-Wno-error -Dtests=false
+<span class="p">$</span> ninja -C build
+<span class="r">#</span> ninja -C build install &amp;&amp; ldconfig
+
+<span class="p">$</span> cd /tmp &amp;&amp; git clone --depth 1 https://github.com/Aetf/kmscon &amp;&amp; cd kmscon
+<span class="p">$</span> m=$(uname -m)
+<span class="p">$</span> export PKG_CONFIG_PATH="/usr/local/lib/pkgconfig:/usr/local/lib/$m-linux-gnu/pkgconfig"
+<span class="p">$</span> export LD_LIBRARY_PATH="/usr/local/lib:/usr/local/lib/$m-linux-gnu"
+<span class="p">$</span> meson setup build --prefix=/usr/local --buildtype=release -Dc_args=-Wno-error -Dtests=false
+<span class="p">$</span> ninja -C build
+<span class="r">#</span> ninja -C build install &amp;&amp; ldconfig</pre></div>
+    </figure>
+    <div class="note">
+      <span class="k">Why those two flags</span>
+      <p><span class="mono-inline">-Dc_args=-Wno-error</span>: the tagged release builds with
+        <span class="mono-inline">-Werror</span>, and a newer GCC trips a format-truncation warning
+        that is harmless here. <span class="mono-inline">-Dtests=false</span>: the test subdir needs
+        libcheck you do not have. A source build lands kmscon at
+        <span class="mono-inline">/usr/local/bin/kmscon</span>; remember that path for step 06.
+        <span class="mono-inline">install-kmscon.sh</span> automates this step.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="num">04</span>Test the console on a spare VT</h2>
+    <p>Before making it permanent, prove the stack on tty3 once:</p>
+    <figure class="code">
+      <figcaption>VTium: start it on tty3, then press Ctrl+Alt+F3</figcaption>
+      <div class="codebox"><pre><span class="r">#</span> systemctl start vtium@tty3</pre></div>
+    </figure>
+    <figure class="code">
+      <figcaption>kmscon instead</figcaption>
+      <div class="codebox"><pre><span class="r">#</span> kmscon --vt 3 --xkb-layout us -- /bin/login</pre></div>
+    </figure>
+    <p>Log in on that VT, run <span class="mono-inline">tetron-wm</span>, and confirm the windows,
+      the mouse and (on VTium) the wallpaper as a real picture. Ctrl+Alt+F1 switches back.
+      <span class="mono-inline">systemctl stop vtium@tty3</span> ends the VTium test.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">05</span>Add a wallpaper</h2>
+    <p>tetron-wm shows each theme's own wallpaper out of the box
+      (<span class="mono-inline">wallpaper = "default"</span>). To use your own, drop a file in the
+      themes folder and put its name in Settings → Appearance → Wallpaper file; a full path works too:</p>
+    <figure class="code">
+      <figcaption>~/.config/tetron-wm/themes/</figcaption>
+      <div class="codebox"><pre><span class="p">$</span> mkdir -p ~/.config/tetron-wm/themes
+<span class="p">$</span> cp /path/to/your-image.jpg ~/.config/tetron-wm/themes/</pre></div>
+    </figure>
+    <p>Everything else is optional and also lives in
+      <span class="mono-inline">~/.config/tetron-wm/config.toml</span> (or Settings → Appearance
+      inside the running desktop):</p>
+    <figure class="code">
+      <figcaption>config.toml: the knobs that matter on a console</figcaption>
+      <div class="codebox"><pre>wallpaper = "your-image.jpg"   <span class="c"># or "default" for the built-in one</span>
+wallpaper_enabled = true
+<span class="c"># truecolor = true        # if colors look 256-ish</span>
+<span class="c"># icon_style = "ascii"    # "nerd" needs a Nerd Font; "emoji" also works</span>
+<span class="c"># desktop_scrim = "on"    # backing behind icon labels over a wallpaper (off by default)</span></pre></div>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="num">06</span>Make it the login on tty3, for good</h2>
+    <p>The goal is: boot, land on tty3 running tetron-wm, with tty1 left alone as a plain login.
+      That is a chain of four handoffs, and it helps to see the whole chain before editing anything:</p>
+    <figure class="code">
+      <figcaption>the boot-to-desktop handoff</figcaption>
+      <div class="codebox"><pre>systemd  →  vtium@tty3  →  agetty (--autologin you)  →  login shell  →  exec tetron-wm
+<span class="c">           (the console)  (password, or skipped)       (~/.zprofile)   (on the console only)</span></pre></div>
+    </figure>
+
+    <div class="warn">
+      <span class="k">Why tty3, and your escape hatch</span>
+      <p>tty1 is the kernel console: boot messages and emergency shells appear there, and the gdm and
+        sddm login screens use it. gdm's first desktop session takes tty2, lightdm tty7, and logind keeps
+        tty6. Nothing uses tty3. tty1 stays a plain login the whole time, so Ctrl+Alt+F1 always gets you
+        in, whatever goes wrong on tty3. TetronOS and the suite installer use the same layout.</p>
+    </div>
+
+    <h3>a. Run the console on tty3</h3>
+    <figure class="code">
+      <figcaption>VTium: replace the plain getty there, now and at every boot</figcaption>
+      <div class="codebox"><pre><span class="r">#</span> systemctl disable getty@tty3 kmsconvt@tty3 2&gt;/dev/null
+<span class="r">#</span> systemctl enable --now vtium@tty3</pre></div>
+    </figure>
+    <figure class="code">
+      <figcaption>kmscon instead</figcaption>
+      <div class="codebox"><pre><span class="r">#</span> systemctl enable --now kmsconvt@tty3</pre></div>
+    </figure>
+    <div class="warn">
+      <span class="k">With a desktop login installed</span>
+      <p>Older VTium builds order their unit <span class="mono-inline">Before=display-manager.service</span>
+        and after the boot splash. Next to lightdm, gdm or sddm that is a loop: the boot hangs at the
+        splash screen. Check with <span class="mono-inline">systemctl cat vtium@.service | grep
+        '^Before=.*display-manager'</span>; if it prints a line, update vtium (the tetronos apt
+        package is fixed) or run <span class="mono-inline">install-tetron-wm-suite.sh --repair</span>.</p>
+    </div>
+
+    <h3>b. More users on tty4 and tty5 (VTium)</h3>
+    <p>Each VT gets its own VTium, its own login and its own tetron-wm, at the same time. Link only
+      these two instances: a link for the template <span class="mono-inline">autovt@.service</span>
+      would put VTium on tty1 too and take away the rescue login.</p>
+    <figure class="code">
+      <figcaption>VTium on F4 and F5 when you switch there</figcaption>
+      <div class="codebox"><pre><span class="p">$</span> f=$(systemctl show -P FragmentPath vtium@tty3)
+<span class="r">#</span> for t in 4 5; do ln -s "$f" /etc/systemd/system/autovt@tty$t.service; done
+<span class="r">#</span> systemctl daemon-reload</pre></div>
+    </figure>
+
+    <h3>c. Autologin (optional)</h3>
+    <p>A password prompt is the safe default. To skip it (anyone at the keyboard then gets the
+      account), tetron-wm 0.15.38 and later writes the drop-ins for VTium and kmscon for you;
+      <span class="mono-inline">off</span> undoes it and <span class="mono-inline">status</span> shows
+      it. It takes effect at the next login prompt and never ends a running session.</p>
+    <figure class="code">
+      <figcaption>replace you with your username</figcaption>
+      <div class="codebox"><pre><span class="r">#</span> tetron-wm console autologin on you</pre></div>
+    </figure>
+    <p>By hand, it is a drop-in. The blank <span class="mono-inline">ExecStart=</span> clears the
+      default command first, and the console then launches <span class="mono-inline">agetty --autologin</span>.
+      The last word is a literal terminal name, <span class="mono-inline">xterm-vtium</span> or
+      <span class="mono-inline">xterm-256color</span>, never <span class="mono-inline">$TERM</span>:
+      inside a unit that is <span class="mono-inline">linux</span>, and it costs you truecolor,
+      pictures and the mouse.</p>
+    <figure class="code">
+      <figcaption>VTium: /etc/systemd/system/vtium@tty3.service.d/autologin.conf</figcaption>
+      <div class="codebox"><pre>[Service]
+ExecStart=
+ExecStart=/usr/bin/vtium --vt=%I --no-switchvt --login -- /sbin/agetty --autologin you --noclear - xterm-vtium</pre></div>
+    </figure>
+    <figure class="code">
+      <figcaption>kmscon: /etc/systemd/system/kmsconvt@tty3.service.d/autologin.conf (/usr/local/bin/kmscon for a source build)</figcaption>
+      <div class="codebox"><pre>[Service]
+ExecStart=
+ExecStart=/usr/bin/kmscon "--vt=%I" --seats=seat0 --no-switchvt --login -- /sbin/agetty --autologin you --noclear - xterm-256color</pre></div>
+    </figure>
+
+    <h3>d. Launch tetron-wm from the login shell, on the console only</h3>
+    <p>Append this to <span class="mono-inline">~/.zprofile</span> (bash:
+      <span class="mono-inline">~/.bash_profile</span>). VTium and kmscon run your login on a
+      pseudo-terminal, so the block looks for a vtium or kmscon process above the shell instead of
+      testing the tty name. That also covers F4 and F5. SSH and the plain login on tty1 still give
+      you a plain shell.</p>
+    <figure class="code">
+      <figcaption>~/.zprofile</figcaption>
+      <div class="codebox"><pre>if [ -z "$TETRON_WM_ACTIVE" ] &amp;&amp; [ -z "$SSH_CONNECTION" ]; then
+  _tw=0; _p=$PPID
+  while [ "$_tw" = 0 ] &amp;&amp; [ "${_p:-0}" -gt 1 ]; do
+    case "$(cat /proc/$_p/comm 2&gt;/dev/null)" in kmscon|vtium*) _tw=1 ;; esac
+    _p=$(awk '/^PPid:/{print $2}' /proc/$_p/status 2&gt;/dev/null)
+  done
+  [ "$_tw" = 1 ] &amp;&amp; { export TETRON_WM_ACTIVE=1; exec tetron-wm; }
+  unset _tw _p
+fi</pre></div>
+    </figure>
+    <p><span class="mono-inline">exec</span> hands the session to tetron-wm; quitting the desktop
+      ends the session, and the console shows the login again. Drop the
+      <span class="mono-inline">exec</span> if you would rather land on a shell when you quit.</p>
+
+    <h3>e. Show tty3 at boot</h3>
+    <p>The screen shows tty1 at boot. This small unit asks logind to switch to tty3 once the console
+      is up, but only when no desktop login (display manager) is enabled; with one, the desktop
+      login shows and tty3 is one key away
+      (<span class="mono-inline">tetron-wm console boot console</span> shows tty3 anyway).</p>
+    <figure class="code">
+      <figcaption>/etc/systemd/system/tetron-console-switch-to-tty3.service</figcaption>
+      <div class="codebox"><pre>[Unit]
+Description=Show the tetron console (tty3) at boot
+After=vtium@tty3.service kmsconvt@tty3.service systemd-logind.service
+Wants=systemd-logind.service
+ConditionPathExists=!/etc/systemd/system/display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/busctl call org.freedesktop.login1 /org/freedesktop/login1/seat/seat0 org.freedesktop.login1.Seat SwitchTo u 3
+
+[Install]
+WantedBy=multi-user.target</pre></div>
+    </figure>
+    <figure class="code">
+      <figcaption>turn it on, then reboot</figcaption>
+      <div class="codebox"><pre><span class="r">#</span> systemctl daemon-reload &amp;&amp; systemctl enable tetron-console-switch-to-tty3.service</pre></div>
+    </figure>
+    <p>Reboot, and tty3 comes up with your login (or straight into the desktop, with autologin)
+      and your wallpaper.</p>
+  </section>
+
+  <section>
+    <h2>When something looks wrong</h2>
+    <div class="table-scroll">
+      <table class="trouble">
+        <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
+        <tbody>
+          <tr><td>Is VTium set up right?</td><td><span class="mono-inline">install-vtium.sh --check</span>: config, DejaVu in batch.conf, terminfo, units, boot hang.</td></tr>
+          <tr><td>Boot hangs at the splash screen</td><td>VTium next to a display manager with an old unit (step 06a). From tty1 or SSH: <span class="mono-inline">install-tetron-wm-suite.sh --repair</span>.</td></tr>
+          <tr><td>VTium refuses the font</td><td>DejaVu is not in <span class="mono-inline">/etc/vtium/batch.conf</span> (step 02).</td></tr>
+          <tr><td>tty3 shows kmscon, not VTium</td><td>VTium failed there and its fallback started kmscon. See <span class="mono-inline">journalctl -u vtium@tty3 -b</span>.</td></tr>
+          <tr><td>Solid-color desktop, no wallpaper</td><td>On kmscon or a raw VT, chafa is missing: <span class="mono-inline">apt-get install -y chafa</span>. VTium needs no chafa.</td></tr>
+          <tr><td>Colors flat, no pictures, mouse laggy</td><td>The login <span class="mono-inline">TERM</span> is <span class="mono-inline">linux</span>: fix the last word of the autologin drop-in (step 06c). Or set <span class="mono-inline">truecolor = true</span> in config.toml.</td></tr>
+          <tr><td>No mouse on a raw VT (no VTium or kmscon)</td><td><span class="mono-inline">apt-get install -y gpm &amp;&amp; systemctl enable --now gpm</span>. Not needed under VTium or kmscon, which pass the mouse themselves.</td></tr>
+          <tr><td>Boxes/tofu with <span class="mono-inline">icon_style = "nerd"</span></td><td>Install a Symbols Nerd Font and run <span class="mono-inline">fc-cache -f</span>, or stay on <span class="mono-inline">ascii</span>.</td></tr>
+          <tr><td>Wallpaper shows glyph tofu on kmscon</td><td>The console font lacks the sextant glyphs chafa uses, a font-coverage gap, not a bug. The DejaVu/Terminus fonts from step 03 help.</td></tr>
+          <tr><td>tty3 login is broken</td><td>Ctrl+Alt+F1 (the plain login) or SSH: <span class="mono-inline">systemctl disable --now vtium@tty3</span> (or <span class="mono-inline">kmsconvt@tty3</span>); logind gives tty3 a plain login again.</td></tr>
+          <tr><td>Debug the desktop itself</td><td>Read <span class="mono-inline">~/.local/state/tetron-wm/debug.log</span>, or open the in-app Logs viewer.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Optional extras</h2>
+    <ul class="clean">
+      <li><strong>A Nerd Font</strong>: only if you want <span class="mono-inline">icon_style = "nerd"</span>. Install the tiny "Symbols Only" font from <a href="https://github.com/ryanoasis/nerd-fonts">ryanoasis/nerd-fonts</a> into <span class="mono-inline">~/.local/share/fonts</span> and run <span class="mono-inline">fc-cache -f</span>. The default needs no font.</li>
+      <li><strong>chafa</strong>: pictures as cell-art on kmscon, a raw VT and terminals without Kitty graphics. Not needed on VTium.</li>
+      <li><strong>gpm</strong>: a mouse on a raw VT <em>without</em> VTium or kmscon. Under either you do not need it.</li>
+      <li><strong>tetron &amp; tetron-tui</strong>: the mesh-VPN daemon and its dashboard. They power only the optional tetron tray segment; the desktop runs fine without them. Add them only if you use that VPN.</li>
+    </ul>
+    <div class="note">
+      <span class="k">The shortcut, once you understand it</span>
+      <p>The tetron-wm repo ships <span class="mono-inline">install.sh</span> (tetron-wm),
+        <span class="mono-inline">install-vtium.sh</span> (step 02, automated),
+        <span class="mono-inline">install-kmscon.sh</span> (the backports-or-source logic from step 03),
+        and <span class="mono-inline">install-tetron-wm-suite.sh</span> (all of it, picking VTium or
+        kmscon, plus F4 and F5, autologin and autostart, in one prompted run;
+        <span class="mono-inline">--uninstall</span> undoes it). Now that you know what they do,
+        running them is a choice, not a leap of faith.</p>
+    </div>
+  </section>
+
+  <footer>
+    <a href="https://github.com/tetronos/tetron-wm/releases">Releases</a><a href="https://github.com/tetronos/tetron-wm/issues">Issues</a><a href="themes.html">Themes</a><a href="FEATURES_tetron-wm_what_it_can_do.html">Features</a><a href="CONFIG.html">Config</a><a href="tetron-wm_theming_guide.html">Theming</a><a href="https://tetronos.github.io/tetron/">tetron VPN</a>
+    <p>Built so the next person can understand it, adapt it, and pass it on.</p>
+    <div class="credits">tetron-wm · github.com/tetronos/tetron-wm<br>
+      VTium · github.com/vtium/vtium<br>
+      kmscon fork · github.com/Aetf/kmscon · github.com/Aetf/libtsm<br>
+      chafa · hpjansson.org/chafa · Nerd Fonts · github.com/ryanoasis/nerd-fonts</div>
+  </footer>
+</div>
+
+<script>
+  // Copy buttons: write to clipboard inside the click handler, fall back to selection.
+  document.querySelectorAll('.codebox').forEach(function (box) {
+    var pre = box.querySelector('pre');
+    if (!pre) return;
+    var btn = document.createElement('button');
+    btn.className = 'copy';
+    btn.type = 'button';
+    btn.textContent = 'copy';
+    btn.addEventListener('click', function () {
+      var text = pre.innerText;
+      var done = function () { btn.textContent = 'copied'; btn.classList.add('ok');
+        setTimeout(function () { btn.textContent = 'copy'; btn.classList.remove('ok'); }, 1400); };
+      try {
+        navigator.clipboard.writeText(text).then(done, function () { selectFallback(pre); });
+      } catch (e) { selectFallback(pre); }
+    });
+    box.appendChild(btn);
+  });
+  function selectFallback(pre) {
+    try {
+      var r = document.createRange(); r.selectNodeContents(pre);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    } catch (e) {}
+  }
+</script>
+
+<script>
+(function () {
+  var tb = document.getElementById('theme'), root = document.documentElement, mq = window.matchMedia && matchMedia('(prefers-color-scheme: light)');
+  function eff() { var t = root.getAttribute('data-theme'); return t || (mq && mq.matches ? 'light' : 'dark'); }
+  function label() { tb.textContent = eff() === 'dark' ? 'light' : 'dark'; }
+  label();
+  tb.addEventListener('click', function () {
+    var n = eff() === 'dark' ? 'light' : 'dark'; root.setAttribute('data-theme', n);
+    try { localStorage.setItem('theme', n); } catch (e) {}
+    label();
+  });
+  if (mq && mq.addEventListener) mq.addEventListener('change', label);
+})();
+</script>
+</body>
+</html>

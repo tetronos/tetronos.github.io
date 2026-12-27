@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How tetron-wm installs apps: the Store, Settings &gt; App
+Collections and the suite installer · tetron-wm</title>
+<link rel="icon" href="images/icon.svg">
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#58a6ff; } }
+body { margin:0 auto; max-width:60rem; padding:1.5rem 1rem 4rem; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,sans-serif; }
+nav { color:var(--muted); margin-bottom:1.5rem; } a { color:var(--link); }
+h1,h2 { border-bottom:1px solid var(--line); padding-bottom:.3rem; line-height:1.25; }
+code,pre { font-family:ui-monospace,monospace; font-size:.88em; background:var(--code); border-radius:4px; }
+code { padding:.15em .35em; overflow-wrap:anywhere; } pre { padding:.8rem 1rem; overflow-x:auto; } pre code { padding:0; font-size:1em; overflow-wrap:normal; }
+table { border-collapse:collapse; display:block; overflow-x:auto; } th,td { border:1px solid var(--line); padding:.35rem .7rem; text-align:left; vertical-align:top; }
+img { max-width:100%; }
+</style>
+</head>
+<body>
+<nav><a href="https://tetronos.github.io/">tetronos</a> / <a href="index.html">tetron-wm</a></nav>
+<h1
+id="how-tetron-wm-installs-apps-the-store-settings--app-collections-and-the-suite-installer">How
+tetron-wm installs apps: the Store, Settings &gt; App Collections and
+the suite installer</h1>
+<p>This describes the behaviour as of tetron-wm 0.15.6 plus commit
+b420150 (main, 2026-11-12). Three places install apps, and today each
+has its own engine with its own fallbacks. A rework into one engine
+(<code>tetron-wm collection install</code>) is planned; until it lands,
+this document is the reference for what happens.</p>
+<p>Words used here: a <strong>collection</strong> is a named group of
+apps (<code>tetron-wm-tools</code>, <code>essentials</code>,
+<code>recommended</code>, <code>extras</code>); each stands alone, and a
+larger one advises the smaller ones, which a picker ticks with it.
+tetron-wm-tools was called <code>desktop</code>, the name its suite list
+lines keep. The current code and screens still call a collection a
+"size" (<code>--size</code>, <code>Installed:</code>) or a "set"
+(<code>Remove set</code>, "In the recommended set"); those words are
+quoted where they appear and are to be replaced by "collection". The
+<strong>collection packages</strong> are the Debian metapackages
+<code>tetron-wm-desktop</code>, <code>tetron-wm-essentials</code>,
+<code>tetron-wm-recommended</code> and
+<code>tetron-wm-extras</code>.</p>
+<h2 id="1-where-the-app-lists-come-from">1. Where the app lists come
+from</h2>
+<p>All catalog files and the collections are in tetron-appstore (<a
+href="https://github.com/tetronos/tetron-appstore);">https://github.com/tetronos/tetron-appstore);</a>
+tetron-wm has no app list of its own.</p>
+<table>
+<thead>
+<tr class="header">
+<th>File (tetron-appstore)</th>
+<th>Written by</th>
+<th>Read by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>apps/&lt;id&gt;.toml</code></td>
+<td>hand edits, one file per app, plus the import and match scripts
+(<code>scripts/match_brew.py</code>,
+<code>scripts/match_lang_recipes.py</code>)</td>
+<td><code>scripts/build_catalog.py</code></td>
+</tr>
+<tr class="even">
+<td><code>collections/&lt;name&gt;.toml</code> (<code>desktop</code>,
+<code>essentials</code>, <code>recommended</code>,
+<code>extras</code>)</td>
+<td>hand edits, one app id per line</td>
+<td><code>scripts/build_catalog.py</code></td>
+</tr>
+<tr class="odd">
+<td><code>sources/awesome-tuis.json</code>,
+<code>sources/terminaltrove.json</code></td>
+<td><code>scripts/import_awesome_tuis.py</code>,
+<code>scripts/import_terminaltrove.py</code></td>
+<td><code>scripts/new_apps_report.py</code></td>
+</tr>
+<tr class="even">
+<td><code>sources/repology.json</code>,
+<code>sources/releases.json</code></td>
+<td><code>scripts/match_repology.py</code>,
+<code>scripts/match_releases.py</code></td>
+<td><code>scripts/build_catalog.py</code></td>
+</tr>
+<tr class="odd">
+<td><code>assets/catalog.json</code></td>
+<td><code>scripts/build_catalog.py</code></td>
+<td>compiled into tetron-appstore and tetron-wm (the
+<code>tetron-catalog</code> library); published by each
+<code>catalog-*</code> release</td>
+</tr>
+<tr class="even">
+<td><code>assets/suite-apps.txt</code></td>
+<td><code>scripts/build_catalog.py</code></td>
+<td>the suite installer (published with the catalog); carried in the
+catalog as <code>suite_apps</code></td>
+</tr>
+<tr class="odd">
+<td><code>packaging/&lt;collection&gt;.toml</code> Recommends</td>
+<td><code>scripts/build_catalog.py</code></td>
+<td><code>tetron-wm-essentials</code>, <code>-recommended</code>,
+<code>-extras</code>, built by tetron-appstore's catalog release</td>
+</tr>
+</tbody>
+</table>
+<p>tetron-wm's <code>packaging/desktop.toml</code> Recommends what the
+catalog's <code>desktop</code> collection recommends (reconcile CON-WD05
+and a test check it), and is built by tetron-wm's release.</p>
+<p>A <code>catalog-YYYY.MM.DD.N</code> tag in tetron-appstore publishes
+<code>catalog.json</code> and <code>suite-apps.txt</code> on its GitHub
+release and at <a
+href="https://tetronos.github.io/tetron-appstore/">https://tetronos.github.io/tetron-appstore/</a>,
+so a running tetron-wm, the Store and the suite installer use a newer
+list without a tetron-wm release. The older per-minor copies at <a
+href="https://tetronos.github.io/apt/lists/0.15/">https://tetronos.github.io/apt/lists/0.15/</a>
+stay a fallback.</p>
+<h3 id="the-suite-list-format-assetssuite-appstxt">The suite list format
+(<code>assets/suite-apps.txt</code>)</h3>
+<p>One line per entry, <code>:</code> separated:</p>
+<ul>
+<li><code>collection:group:check:apt:dnf:pacman:brew</code>: a package.
+<code>group</code> is <code>apps</code>, <code>gui</code> (only with a
+desktop session, <code>DISPLAY</code> or <code>WAYLAND_DISPLAY</code>)
+or <code>services</code> (PipeWire, NetworkManager, BlueZ; a separate
+question, default no). <code>check</code> is how presence is tested
+(section 5). An empty name means that manager has no package.</li>
+<li><code>collection:script:name</code>: an app no distribution
+packages, installed by its own method in the suite installer (opencode,
+fresh, uv, catt, casttui, the Nerd Font, the helper scripts; in
+recommended also croft, pyradio, llm, yt-dlp, freebuff).</li>
+<li><code>collection:release:check:repo:amd64-asset:arm64-asset</code>:
+where a member comes from when the package manager has none
+(WMINST-015). Today: fastfetch, glow, xh, lazygit.</li>
+</ul>
+<p><code>desktop</code> in older lists counts as
+<code>essentials</code>.</p>
+<h2 id="2-the-store">2. The Store</h2>
+<p>The Store is the program in <code>store_app</code> (default
+<code>tetron-appstore</code>, <a
+href="https://github.com/tetronos/tetron-appstore">https://github.com/tetronos/tetron-appstore</a>,
+in the desktop set), run in a window named "Store" (WMCAT-011): opening
+it again focuses that window; opening it for one app (Settings, the
+tray) starts it for that app; when it is not installed, opening it opens
+a window titled <code>install: tetron-appstore</code> that runs its
+install.sh. It shares the catalog below, follows the tetron-wm theme,
+and opens installs, apps and links in tetron-wm windows (through
+<code>tetron-wm msg</code>). Source: tetron-appstore, on
+<code>crates/tetron-catalog/</code> (catalog, install command,
+toolchains; WMCAT-008); tetron-wm's side is <code>src/session.rs</code>
+(<code>open_store_app</code>) and <code>src/catalog.rs</code> (launcher
+entries).</p>
+<ul>
+<li><strong>List shown:</strong> every app in the catalog in use,
+filtered by category and by the search text (name or description;
+<code>from:NAME</code> keeps one source list). An app whose recipe names
+operating systems other than this one, and that has no package for this
+one, is hidden.</li>
+<li><strong>Catalog in use:</strong> the last good <strong>Update
+list</strong> download
+(<code>~/.local/share/tetron-wm/catalog.json</code>) while it passes the
+checks (schema 1, has apps, has a suite list), else the compiled-in one;
+tetron-wm re-reads it when it changes. <strong>Prebuilt:</strong> an app
+whose GitHub repository publishes release downloads shows its releases
+page, and every install window for it ends by naming the page.
+<strong>App menu:</strong> right-click an app or press
+<code>Alt+O</code>: Install or Launch, Open or Copy the project link,
+Open or Copy the releases link; a click on either link in the details
+offers Open and Copy for it. Open uses the first installed terminal web
+browser (tetron-browser, w3m, lynx, links, elinks) and is left out when
+none is.</li>
+<li><strong>Installed or not:</strong> the app's command
+(<code>bin</code>, or its name in lower case) is on PATH.
+<code>~/.local/bin</code> is added to PATH at start.</li>
+<li><strong>Detail pane:</strong> description, homepage, the CLI badge,
+the set it belongs to, the lists it came from ("Listed by"), and the
+recipe's setup tip.</li>
+<li><strong>Enter (or click) on an installed app:</strong> launches it
+in a tetron-wm window; coding agents and the AI category first ask for a
+working directory; CLI tools run with <code>--help</code> and stay in a
+shell.</li>
+<li><strong>Enter on a missing app:</strong> opens a terminal window
+titled <code>install: NAME</code> that runs one shell command and stays
+open afterwards (closing it rescans PATH and rebuilds the launcher). The
+command tries, in order:
+<ol type="1">
+<li>on macOS, Homebrew when the app has a brew name;</li>
+<li>apt, dnf or pacman, each only when that manager exists and lists the
+package name (<code>apt-cache show</code>, <code>dnf info</code>,
+<code>pacman -Si</code>), with sudo unless already root;</li>
+<li>else the verified upstream recipe (its install command; a missing
+toolchain such as cargo, go or uv is offered first), or
+<code>brew install</code> by name on Linux;</li>
+<li>else, for an app with no package names and no verified recipe, a
+best-effort chain: the package manager by command name,
+<code>cargo install</code>, <code>go install &lt;repo&gt;@latest</code>,
+then brew if present;</li>
+<li>it always ends by printing the homepage, so the user can finish by
+hand.</li>
+</ol></li>
+<li><strong>Safety:</strong> package names from a downloaded catalog are
+used only when they contain letters, digits and
+<code>. _ + - / @</code>; anything else is ignored.</li>
+<li><strong>Not done by the Store:</strong> it installs one app at a
+time, never a collection; it does not use the release fallback of
+section 4; it asks no confirmation (the terminal window shows everything
+and sudo asks for the password).</li>
+</ul>
+<h2 id="3-settings--app-collections">3. Settings &gt; App
+Collections</h2>
+<p>Source: <code>src/appsdlg.rs</code>, <code>src/collections.rs</code>,
+<code>src/settings.rs</code>. tetron-appstore owns the collections:
+Settings asks <code>tetron-appstore collection list --json</code> what
+is chosen and missing, and runs
+<code>tetron-appstore collection install</code> and <code>remove</code>
+in a terminal window. The Store and the command line use the same
+command, so all three give one answer.</p>
+<h3 id="what-it-shows">What it shows</h3>
+<ul>
+<li><code>Chosen: &lt;collections&gt;, N missing</code>: the collections
+tetron-appstore records as chosen
+(<code>~/.local/state/tetron-appstore/collections.json</code>; on its
+first run it imports the collection debs dpkg has and the
+<code>size</code> in <code>~/.config/tetron-wm/suite-state</code>), and
+how many of their apps are missing here.</li>
+<li>One box per collection of the catalog (desktop, essentials,
+recommended, extras), ticked when chosen. Each row says
+<code>all installed</code>, <code>N missing</code>,
+<code>N to add</code> (ticked, not chosen yet), <code>remove</code>
+(chosen, unticked) or <code>N apps</code>.</li>
+<li>Ticking a collection also ticks the collections it advises
+(recommended advises essentials and desktop); they can be unticked
+again. The help line names the advised collections left unticked.</li>
+<li><code>[x] also the apps with their own installers</code>: ticked by
+default; unticked passes <code>--no-scripts</code>.</li>
+<li><code>[ Apply ]</code>.</li>
+<li>Without a tetron-appstore that has the <code>collection</code>
+command, the row reads <code>needs tetron-appstore</code> and Enter
+opens a window that installs it.</li>
+</ul>
+<p><strong>How "missing" is counted:</strong> by tetron-appstore's
+presence checks (section 5) over the collection's suite list rows:
+<code>gui</code> rows only with a desktop session, <code>gpm</code> only
+with a mouse device, <code>services</code> never, the helper scripts
+only when tetron-wm is not the apt package, <code>release</code> rows
+once.</p>
+<h3 id="apply">Apply</h3>
+<p>Apply opens a confirmation with focus on Cancel. It lists the apps to
+install (each once; "(its own installer)" and "(release download)"
+marked) and, for each chosen collection that was unticked, what
+<code>tetron-appstore collection plan NAME --remove --json</code> says
+removing it takes: only the apps tetron-appstore installed for it that
+no other chosen collection lists, and its collection deb. On apt hosts
+it shows the download size and disk growth from apt (computed in the
+background); in a live session the RAM-backed free space, with a warning
+when the change does not fit. OK stays off until the end of the list has
+been on screen.</p>
+<p>OK opens a terminal window that runs
+<code>tetron-appstore collection install NAME... --yes</code> (plus
+<code>--no-scripts</code>) for the ticked collections that are new or
+have missing apps, then
+<code>tetron-appstore collection remove NAME... --yes</code> for the
+unticked ones, writes each exit status to the tetron-wm log and waits
+for Enter.</p>
+<p><strong>Remove</strong> never touches an app tetron-appstore did not
+install, nor a package another installed package needs: apt is asked
+first (<code>apt-get -s remove</code>) and such a package stays.</p>
+<h3 id="on-a-tetron-nixos-machine">On a tetron-nixos machine</h3>
+<p>The dialog is the same; the manager is <a
+href="https://github.com/tetronos/tetron-nixos">tetron-nixos-upgrade</a>
+(tetron-nixos 0.16), chosen when it is on PATH and reports an installed
+machine (WMNIX-009). <code>list</code> and <code>plan --remove</code>
+answer in tetron-appstore's documents. The confirmation shows the
+download and unpacked size from a dry build of the system (it takes a
+while, so it arrives after the dialog opens). OK opens a window that
+starts <code>tetron-nixos-upgrade@add-NAME:NAME</code> and then
+<code>tetron-nixos-upgrade@remove-NAME:NAME</code> with
+<code>systemctl start --wait</code> and tails
+<code>/var/log/tetron-nixos-upgrade.log</code>. A failed rebuild leaves
+the system and its collection list unchanged; the previous generation
+stays in the boot menu. On a live session the row says tetron-nixos must
+be installed first.</p>
+<h2 id="4-the-suite-installer-install-tetron-wm-suitesh">4. The suite
+installer (<code>install-tetron-wm-suite.sh</code>)</h2>
+<p>Run by
+<code>curl -fsSL https://tetronos.github.io/tetron-wm/install.sh | bash</code>,
+by the tetronos installer
+(<code>curl -fsSL https://tetronos.github.io/install.sh | bash</code>),
+by the in-app updater, and by Settings (section 3). Piped from the web
+it uses <code>main</code>; a push to main is live at once. Full option
+list: <code>install-tetron-wm-suite.sh --help</code>.</p>
+<p>Order of the app steps:</p>
+<ol type="1">
+<li><strong>Collection:</strong> <code>--size</code> if given
+(<code>--no-extras</code> means minimal), else asked ("minimal /
+essentials / recommended / extras", default essentials); <code>-y</code>
+takes essentials.</li>
+<li><strong>List:</strong> <code>--apps-list FILE</code> when given and
+valid; else tetron-appstore's published
+<code>https://tetronos.github.io/tetron-appstore/suite-apps.txt</code>;
+else
+<code>https://tetronos.github.io/apt/lists/&lt;minor&gt;/suite-apps.txt</code>;
+else <code>tetron-wm suite-apps</code> of an installed tetron-wm; else
+tetron-appstore's raw file on main. With none, no apps are installed and
+it says so.</li>
+<li><strong>Services:</strong> PipeWire, NetworkManager, BlueZ, asked
+separately (default no) when missing; installed after step 8.</li>
+<li><strong>Collection packages or one by one:</strong>
+<ul>
+<li>on Debian and Ubuntu when tetron-wm is (or becomes) the apt package
+and the release has collection packages: the packages for the collection
+are downloaded from the release, checked against their
+<code>.sha256</code>, installed with apt, then any Recommends apt left
+out are installed and marked automatic;</li>
+<li>otherwise the missing packages of the collection are installed with
+the host's package manager (apt, dnf, pacman, or brew on macOS). On apt
+hosts, names apt has no candidate for are skipped first, each with a
+line "skipping NAME: apt has no package of that name here", since one
+unknown name makes apt refuse the whole batch.</li>
+</ul></li>
+<li><strong>A failed batch</strong> (WMINST-015) is judged by what the
+package manager lists as installed, not by its exit status: the packages
+not installed are retried one by one, and only those still missing are
+named. With <code>--yes</code>, or without a terminal on stdin, apt runs
+with <code>DEBIAN_FRONTEND=noninteractive</code>, so no configuration
+question (console-setup asks one) blocks or fails the batch.</li>
+<li><strong>tetron-browser</strong> (WMINST-014), when still missing on
+Linux x86_64: the latest release, the <code>.deb</code> with apt on
+Debian and Ubuntu, else the zip under
+<code>~/.local/share/tetron-browser</code> with
+<code>~/.local/bin/tetron-browser</code>; checked against its
+<code>.sha256</code>.</li>
+<li><strong>Release fallbacks</strong> (WMINST-015): each
+<code>release</code> member still missing comes from the latest GitHub
+release of its repository: a <code>.deb</code> with apt (Debian and
+Ubuntu only) or a <code>.tar.gz</code> whose command goes to
+<code>~/.local/bin</code>. The file must match the SHA256 digest GitHub
+lists for it, or it is not installed. Then brew, when installed, for any
+member still missing. What is still missing is named in one line: "not
+installed (no package here, no release to fall back on): ...".</li>
+<li><strong>Apps with their own installers</strong> (unless
+<code>--no-scripts</code>): fresh (apt from the tetronos repo first,
+else its installer; brew on macOS), uv, catt and casttui, the Nerd Font
+(apt <code>tetronos-nerd-font-symbols</code> first, else the font
+files), opencode, then croft, freebuff and the uv tools of recommended,
+and the helper scripts when tetron-wm is not the apt package.</li>
+<li><strong>State:</strong> <code>~/.config/tetron-wm/suite-state</code>
+records <code>size</code> and <code>method</code>.</li>
+<li><strong>Result:</strong> exit 0, or "finished with problems: ..."
+and exit 1.</li>
+</ol>
+<p><code>--dry-run</code> prints the plan (collection, method, the apps
+that would be added) and changes nothing. Every step is idempotent: a
+second run installs nothing new.</p>
+<h2 id="5-how-installed-is-decided">5. How "installed" is decided</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Check</th>
+<th>Suite installer and Settings</th>
+<th>Store</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>a command</td>
+<td>on PATH, or in <code>~/.local/bin</code>, <code>/usr/sbin</code>,
+<code>/sbin</code></td>
+<td>on PATH (<code>~/.local/bin</code> is added to PATH at start)</td>
+</tr>
+<tr class="even">
+<td><code>a|b</code></td>
+<td>any of them</td>
+<td>n/a</td>
+</tr>
+<tr class="odd">
+<td><code>consolefonts</code></td>
+<td>a file in <code>/usr/share/consolefonts</code> or
+<code>/usr/lib/kbd/consolefonts</code></td>
+<td>n/a</td>
+</tr>
+<tr class="even">
+<td><code>font=NAME</code></td>
+<td><code>fc-list</code> has it (else DejaVu Sans Mono files)</td>
+<td>n/a</td>
+</tr>
+<tr class="odd">
+<td><code>nerd-font</code></td>
+<td><code>fc-list</code> has a Nerd Font (else the symbols font
+files)</td>
+<td>n/a</td>
+</tr>
+<tr class="even">
+<td><code>yt-dlp</code></td>
+<td><code>~/.local/bin/yt-dlp</code> only (the uv copy; a distribution's
+falls behind the sites)</td>
+<td>on PATH</td>
+</tr>
+<tr class="odd">
+<td>helpers</td>
+<td><code>tetron-wm-startpage</code> present</td>
+<td>n/a</td>
+</tr>
+</tbody>
+</table>
+<h2
+id="6-known-differences-and-gaps-to-be-removed-by-the-planned-engine">6.
+Known differences and gaps (to be removed by the planned engine)</h2>
+<ul>
+<li>Three install engines: the Store (shell command per app), Settings
+(the suite installer from the release tag) and the suite installer (from
+main when piped). The same app can install on one path and fail on
+another.</li>
+<li>The release fallback of section 4, step 7 exists only in the suite
+installer; the Store does not use it.</li>
+<li>Settings uses the installer of its own release tag, so suite
+installer fixes reach it one release later.</li>
+<li>Settings counts a package row as installable when any distribution
+has a name for it, not only this machine's package manager; the
+installer then reports it as missing.</li>
+<li>Apps with no package and no release on a distribution stay missing
+there. Known: newsboat on Ubuntu 24.04 (Debian 13 and LMDE 7 have it; it
+publishes no release binaries).</li>
+<li>No way yet to add one's own apps to a collection or to leave an app
+out.</li>
+</ul>
+<h2 id="reference">Reference</h2>
+<ul>
+<li>Specs: WMINST-001 (collections in tetron-appstore), WMINST-002,
+WMINST-007, WMINST-011 (the Apps dialog), WMINST-013 (install method),
+WMINST-014 (tetron-browser from its release), WMINST-015 (release
+fallbacks, failed batches), WMCAT-001 to WMCAT-005 (catalog, Update
+list, Store install order), in <code>spec/</code>.</li>
+<li>Related docs:
+<code>docs/INSTALL_tetron-wm_methods_and_sizes.md</code> (install
+methods and setups),
+<code>docs/DEPENDENCIES_tetron-wm_recommended_installs.md</code> (what
+each app is for).</li>
+</ul>
+</body>
+</html>

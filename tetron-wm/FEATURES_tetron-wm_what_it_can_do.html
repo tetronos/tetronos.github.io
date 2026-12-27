@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tetron-wm features · tetron-wm</title>
+<link rel="icon" href="images/icon.svg">
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#58a6ff; } }
+body { margin:0 auto; max-width:60rem; padding:1.5rem 1rem 4rem; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,sans-serif; }
+nav { color:var(--muted); margin-bottom:1.5rem; } a { color:var(--link); }
+h1,h2 { border-bottom:1px solid var(--line); padding-bottom:.3rem; line-height:1.25; }
+code,pre { font-family:ui-monospace,monospace; font-size:.88em; background:var(--code); border-radius:4px; }
+code { padding:.15em .35em; overflow-wrap:anywhere; } pre { padding:.8rem 1rem; overflow-x:auto; } pre code { padding:0; font-size:1em; overflow-wrap:normal; }
+table { border-collapse:collapse; display:block; overflow-x:auto; } th,td { border:1px solid var(--line); padding:.35rem .7rem; text-align:left; vertical-align:top; }
+img { max-width:100%; }
+</style>
+</head>
+<body>
+<nav><a href="https://tetronos.github.io/">tetronos</a> / <a href="index.html">tetron-wm</a></nav>
+<h1 id="tetron-wm-features">tetron-wm features</h1>
+<p>What tetron-wm can do, grouped by what you are trying to get done.
+Each section says where to click or what to press, and links to the
+document that has the details. New to it? Start with the <a
+href="https://github.com/tetronos/tetron-wm/blob/main/README.md">README</a>.</p>
+<p>Keys below are leader sequences: press <code>Ctrl+Space</code>,
+release, then the key. The full table is <a
+href="KEYS_tetron-wm_leader_key_table.html">KEYS_tetron-wm_leader_key_table.md</a>.</p>
+<h2 id="windows">Windows</h2>
+<ul>
+<li><strong>Floating windows.</strong> Each window runs a real terminal
+application in its own pseudo-terminal, drawn by a full terminal
+emulator, so demanding apps such as btop render correctly.</li>
+<li><strong>Mouse everywhere.</strong> Drag a titlebar to move, an edge
+to resize, use the titlebar buttons to minimize, maximize and close. The
+mouse also passes through to apps that ask for it (btop, yazi, lazygit,
+vim with <code>mouse=a</code>).</li>
+<li><strong>Keyboard window switching.</strong> Leader <code>Tab</code>
+focuses the next window (leader <code>Shift+Tab</code> the previous),
+then plain <code>Tab</code> / <code>Shift+Tab</code> keep cycling until
+Enter, Esc or another key. Leader <code>f</code> opens a numbered list
+of every window, minimized ones included: press its number or use the
+arrows and Enter.</li>
+<li><strong>Keyboard move and resize.</strong> Leader <code>w</code>
+moves the focused window with the arrow keys (<code>Shift</code>+arrow
+for 5 cells), <code>r</code> switches to resizing, Enter keeps the
+result and Esc puts the window back. With these, a console without a
+mouse can still arrange every window.</li>
+<li><strong>Scrollback.</strong> The wheel over a window scrolls its
+history (10,000 lines). Typing returns you to the live bottom.
+<code>Shift+PageUp</code> and <code>Shift+PageDown</code> work too.</li>
+<li><strong>Safe close.</strong> Closing an app window asks first, since
+it ends the process. Built-in panels (Store, Settings, Files) close
+without asking.</li>
+<li><strong>Rename.</strong> Double-click a window title or press leader
+<code>r</code>. A renamed window stays grouped with its app.</li>
+<li><strong>Simple view.</strong> The <code>⊞</code> / <code>▦</code>
+toggle in the top bar switches to a full-screen single-app view like
+tmux, keeping the menubar and taskbar. The same apps keep running in
+both views.</li>
+</ul>
+<h2 id="tiling-and-snapping">Tiling and snapping</h2>
+<ul>
+<li><strong>Grid tiling.</strong> Choose a rows by columns grid (for
+example 1x3 on an ultrawide). Leader <code>t</code> tiles every window
+now, leader <code>T</code> toggles auto-tile, and leader <code>1</code>
+to <code>9</code> sends the focused window to a numbered cell.</li>
+<li><strong>Snap to edges.</strong> Drag a window to a screen edge or to
+a grid cell, with a live preview. Off by default.</li>
+<li><strong>Settings:</strong> Settings → Windows. Keys:
+<code>snapping_enabled</code>, <code>auto_tile</code>,
+<code>grid_rows</code>, <code>grid_cols</code>, <code>tile_gap</code> in
+<a href="CONFIG.html">CONFIG.md</a>.</li>
+</ul>
+<h2 id="taskbar-and-tray">Taskbar and tray</h2>
+<ul>
+<li><strong>Taskbar.</strong> Open windows appear as pills along the
+top. Windows of the same app group into one pill with a colored letter
+badge (colors in <code>[dock_badges]</code>). When space runs short,
+pills shrink to badges and then to a <code>…+N</code> marker, so the bar
+never collides with the tray.</li>
+<li><strong>Pill menu.</strong> Right-click a pill for minimize,
+maximize, close and Reset, which re-centers a window that ended up off
+screen or tiny.</li>
+<li><strong>Status tray.</strong> Clock, CPU, memory, volume, WiFi,
+Bluetooth and battery. Popovers let you change the host volume, switch
+to a known WiFi network or connect a paired Bluetooth device. Leader
+<code>=</code> opens the volume popover from the keyboard: Left / Right
+set the level, <code>m</code> mutes, and Down then Enter opens a mixer
+(wiremix, pulsemixer, ncpamixer or alsamixer, whichever is installed).
+Settings → Sound has the same volume and mute plus an output device
+picker (send sound to an HDMI monitor, headphones or speakers; needs
+PipeWire).</li>
+<li><strong>The ⓘ menu.</strong> Session name, window count and version,
+plus links to Sessions, Logs, Shortcuts and Settings. It also holds tray
+segments you moved off the bar. Choose where each lives with
+<code>[tray_placement]</code>.</li>
+<li><strong>Calendar.</strong> Click the clock for a month view. If <a
+href="https://github.com/pimutils/khal">khal</a> is installed, your
+upcoming events show too.</li>
+<li><strong>Notifications.</strong> Messages show as cards at the top
+right for a few seconds and stay in a list (leader <code>b</code>, or
+<code>!</code> in the menubar) until you open them. They come from
+<code>tetron-wm notify "Build done"</code>, from
+<code>notify-send</code> and other programs over D-Bus, and from apps in
+background windows that print OSC 9, OSC 777 or OSC 99. A click goes to
+the window the message came from; the <code>x</code> dismisses it. A
+background or minimized app that rings the terminal bell gets an
+attention dot on its pill and a row in the list, without a card.
+Settings → Notifications. Keys: <code>notify_popups</code>,
+<code>notify_secs</code>, <code>notify_dbus</code> in <a
+href="CONFIG.html">CONFIG.md</a>.</li>
+<li><strong>Tray tools.</strong> Each tray popover has an "Open ..." row
+(htop, a network tool and so on). Which program it runs is
+<code>[tray_tools]</code>.</li>
+</ul>
+<h2 id="launching-apps">Launching apps</h2>
+<ul>
+<li><strong>Launcher.</strong> A cascading menu from the top-left button
+(or leader <code>l</code>), with a one-click <strong>Shell</strong> at
+the top and your apps in categories. The menubar button right of the
+assistant shows the desktop (minimizes every window; a second click
+brings them back), and its right-click menu holds Window list, Restore
+all, Minimize all, Tile all, Close all and New shell.</li>
+<li><strong>Spotlight.</strong> Leader <code>space</code> opens a search
+over every app, and over the installed command-line tools, which are not
+in the menu (<code>launcher_cli</code>).</li>
+<li><strong>App store.</strong> Leader <code>S</code>. The Store is
+tetron-appstore, its own program (also usable in any terminal), opened
+in a window that follows your theme. Browse, search and install from a
+catalog of 1,300+ terminal apps (TUIs and command line tools;
+<code>from:trove</code> shows one source list), including AI coding
+agents and a terminal office suite. The catalog is OS-aware, so
+Linux-only tools do not show on macOS. An install uses your system's
+package manager when it has the app (apt, dnf, pacman, or Homebrew on
+macOS), else the app's own release or language installer, and Homebrew
+on Linux only as the last resort. If an install needs a toolchain you
+lack (Go, Rust, Node, Python), you are offered it first.</li>
+<li><strong>CLI tools.</strong> Catalog entries that are commands rather
+than full-screen apps carry a <code>CLI</code> tag and open in a shell
+with <code>--help</code> printed, instead of a window that runs and
+vanishes.</li>
+<li><strong>Your own entries.</strong> Add them in Settings → Apps, or
+as <code>[[launcher]]</code> / <code>[[apps]]</code> tables. Fields and
+examples: <a href="CONFIG.html#app-entries">CONFIG.md</a>.</li>
+<li><strong>Working-directory picker.</strong> Coding agents ask which
+project directory to start in, with a browsable tree and a recent list.
+An entry can set <code>warn</code> to show a confirmation first, which
+the store uses for the Claude Code variant that skips permission
+prompts.</li>
+</ul>
+<h2 id="files-and-the-desktop">Files and the desktop</h2>
+<ul>
+<li><strong>File manager.</strong> Launcher → Files. The sidebar has
+Home, Code (<code>~/code</code>, the AI agent's code folder), Desktop,
+Documents, Downloads and Pictures. Below them, <strong>Drives</strong>
+lists USB sticks, SD cards and internal drives that are not part of the
+running system (not mounted ones dimmed). Click a mounted drive to open
+it; on one that is not mounted a click offers Mount and open (nothing
+mounts by itself). Right-click a drive for Unmount, Eject (unmount and
+power off, safe to unplug), Copy path and Properties; an encrypted drive
+asks for its passphrase. Tab moves the keyboard between this pane and
+the listing (Ctrl+PageDown switches Files tabs). Mounting uses udisks2
+without sudo on TetronOS; <code>tetron-wm drives</code> does the same
+from the shell. Icon, list and Miller-column views, a
+<code>[.:on]</code>/<code>[.:off]</code> toolbar button (or the
+<code>.</code> key) that shows or hides dot files, thumbnails and a
+preview pane, tabs, an info panel, copy, cut, paste, rename and new
+folder. Delete goes to the Trash, never a hard delete; Empty Trash
+(right-click on empty space, confirmed) deletes for good. Right-click
+opens a context menu: Copy and Cut on files (on the desktop too), Paste
+on empty space and Paste into folder on a folder; a name already there
+gets " copy", " copy 2". Copy in one window and paste in another or on
+the desktop.</li>
+<li><strong>Open with.</strong> A file-type to app map (Settings →
+Default Apps) decides what opens each file: images in the built-in
+viewer, text and code in your <code>$EDITOR</code>.</li>
+<li><strong>Desktop icons.</strong> Clickable icons on the wallpaper,
+from your <code>~/Desktop</code> folder plus pinned shortcuts. They
+refresh within a couple of seconds when the folder changes, and drag to
+rearrange.</li>
+<li><strong>Image viewing.</strong> Real raster images in windows on
+terminals that speak the Kitty graphics protocol (Kitty, Ghostty,
+WezTerm, VTium), with a cell fallback elsewhere. Apps in windows can
+show pictures with Kitty graphics or sixel (chafa, img2sixel, timg,
+yazi); on the normal screen a picture scrolls with the text, stays in
+the scrollback and goes away when the screen is cleared.</li>
+<li><strong>Remote files.</strong> Saved systems are listed under
+<strong>Network</strong> in the Files left pane, and each gets a "Files
+on name" entry (Remote access &gt; Remote files) that opens Files on it.
+A click browses the system over ssh in the current tab, in the
+background, so an offline system never freezes the desktop. Right-click
+for <strong>Mount (sshfs) and open</strong>: the system appears under
+<code>~/Network/&lt;name&gt;</code> and local apps open its files;
+Unmount from the same menu. Copy between machines with Ctrl+C in one
+window or tab and Ctrl+V in another.</li>
+</ul>
+<h2 id="look-and-feel">Look and feel</h2>
+<ul>
+<li><strong>Themes.</strong> Four built in (midnight, gruvbox, pastoral,
+windows) plus theme files: the suite installer and Settings → Appearance
+→ Get more themes add the ones on GitHub, and your own
+<code>*.toml</code> go in <code>~/.config/tetron-wm/themes/</code>.
+Switch live in Settings → Appearance → Theme (Enter lists every theme,
+type to filter; Left/Right step) or with
+<code>tetron-wm theme NAME</code>.</li>
+<li><strong>Terminal colors.</strong> <code>terminal_bg</code> and
+<code>terminal_fg</code> decouple app colors from the desktop, for
+example a light desktop with dark terminals.</li>
+<li><strong>Wallpaper.</strong> Any image. On VTium, Kitty and Ghostty
+it is the picture itself at the screen's pixel size, under the windows;
+elsewhere it is rendered to colored cells with <a
+href="https://hpjansson.org/chafa/">chafa</a>, so it works on any
+terminal including a bare console (<code>wallpaper_mode</code>).</li>
+<li><strong>Icon style.</strong> <code>auto</code> (the default) draws
+<code>ascii</code> glyphs on a bare Linux console, whose fonts lack most
+symbols, and <code>unicode</code> everywhere else. <code>nerd</code> and
+<code>emoji</code> are there for terminals with those fonts.</li>
+<li><strong>Color depth.</strong> Detected from the terminal: truecolor,
+256, 16 on the bare console, black and white with <code>NO_COLOR</code>.
+Force it with <code>TETRON_WM_COLORS=mono|16|256|truecolor</code>.
+Themes adapt by role, so the desktop, windows and selection stay
+distinct even in 16 colors, and a theme file can pin its 16-color
+choices with a <code>[vt16]</code> table and set the 16 colors apps see
+with an <code>[ansi]</code> table.</li>
+<li><strong>Screensaver.</strong> On demand only: leader <code>z</code>,
+the launcher, or <code>tetron-wm screensaver</code>. Any key or mouse
+movement wakes it.</li>
+<li><strong>Screenshots.</strong> Leader <code>s</code> or
+<code>tetron-wm screenshot</code> saves a PNG of the whole screen.</li>
+<li><strong>Dictation</strong> (optional addon, needs <a
+href="https://github.com/tetronos/tetron-stt">tetron-stt</a>). Leader
+<code>d</code> or a click on <code>MIC</code> in the menubar starts
+listening; the live text shows on the bottom line and the finished text
+is typed into the focused window, with an enter word to press Enter.
+Models download only on request. See <a
+href="HOWTO_tetron-wm_dictate_into_the_focused_window.html">docs/HOWTO_tetron-wm_dictate_into_the_focused_window.md</a>.</li>
+<li><strong>Cast the desktop</strong> (optional addon, needs <a
+href="https://tetronos.github.io/casttui/">casttui</a>). Leader
+<code>o</code>, the launcher item or <code>tetron-wm cast</code> puts
+the live desktop on a Chromecast, sharp, with almost no CPU; a red
+<code>CAST</code> marker in the menubar is always visible while it runs
+and stops it when clicked. <code>tetron-wm cast --url</code> shows it in
+a browser on the LAN. See <a
+href="HOWTO_tetron-wm_cast_the_desktop_to_a_chromecast.html">docs/HOWTO_tetron-wm_cast_the_desktop_to_a_chromecast.md</a>.</li>
+</ul>
+<h2 id="clipboard">Clipboard</h2>
+<ul>
+<li><strong>History of everything you copy:</strong> app copies over OSC
+52 (vim, tmux, Helix), <code>Ctrl+Shift+C</code>, mouse selections,
+<code>tetron-wm clip</code>, and on a desktop machine the real X11 or
+Wayland clipboard. Open it from the tray, leader <code>C</code>, or the
+launcher. Type to filter, click to paste, pin entries you want to
+keep.</li>
+<li><strong>Select out of apps that grab the mouse</strong> (w3m, vim):
+leader <code>x</code>, drag over the text, then leader <code>C</code> to
+pick it or leader <code>v</code> to paste.</li>
+<li><strong>Bracketed paste.</strong> Multi-line text arrives as one
+paste instead of running line by line in a shell.</li>
+<li><strong>Shims</strong> for <code>xclip</code>, <code>xsel</code>,
+<code>wl-copy</code> and <code>wl-paste</code> make tools that shell out
+to them (Neovim's <code>"+</code> register, scripts) use this clipboard
+on a machine with no display.</li>
+<li><strong>From the shell:</strong>
+<code>tetron-wm clip copy|paste|list|pin|delete|clear</code>. Privacy
+knobs: <code>clipboard_persist</code>,
+<code>clipboard_ignore_apps</code>, <code>clipboard_ttl_secs</code>,
+<code>clipboard_osc52_read</code>. All in <a
+href="CONFIG.html">CONFIG.md</a>.</li>
+</ul>
+<h2 id="sessions-and-remote-machines">Sessions and remote machines</h2>
+<ul>
+<li><strong>Persistent.</strong> Apps live in a separate background
+process, so they survive detach, a dropped ssh connection, a UI reload
+and an update. Closing the terminal does not close your work.</li>
+<li><strong>Named sessions.</strong> <code>tetron-wm -s NAME</code>
+gives a separate set of windows. <code>tetron-wm ls</code> lists them
+and their state, and <code>attach -d</code> takes one over from another
+terminal.</li>
+<li><strong>Shared desktop.</strong> <code>tetron-wm attach -r</code>
+watches a running desktop from another terminal, also over ssh. The view
+moves over a desktop larger than the terminal and follows the typing,
+and every terminal shows the best pictures it can.
+<code>attach -c</code> takes control while the other terminal stays and
+watches, and <code>t</code> there takes it back. The red
+<code>WATCHING</code> marker (leader <code>u</code>) shows and removes
+viewers. See <a
+href="HOWTO_tetron-wm_share_the_desktop_with_another_user.html">the
+how-to</a>.</li>
+<li><strong>Systems switcher.</strong> Launcher → Remote access →
+Configure Remote Systems hops between tetron-wm desktops on other
+machines over ssh. Saved machines show a reachable or not dot.
+<strong>Add Remote</strong> copies your ssh key, installs tetron-wm
+there and connects. Each system can carry its own theme. Passwords are
+used once and never saved.</li>
+<li><strong>Reload without losing apps.</strong> Launcher → Reload,
+<code>tetron-wm reload</code>, or Settings → Update &amp; Reload.</li>
+<li><strong>Per-user service.</strong>
+<code>tetron-wm service install</code> keeps the app host running across
+logins.</li>
+</ul>
+<p>Sessions in detail: <code>tetron-wm --help</code>, and the Recipes in
+<a href="CONFIG.html#recipes">CONFIG.md</a>.</p>
+<h2 id="updates">Updates</h2>
+<ul>
+<li><strong>In-app updater.</strong> Settings → Updates. It installs the
+latest release and reloads with apps running.</li>
+<li><strong>Safety dialog.</strong> If an update ever needs the app
+server restarted (which closes apps), you are warned first and can save
+your work.</li>
+</ul>
+<h2 id="ai-assistant">AI assistant</h2>
+<ul>
+<li>The ✦ button opens a chat panel (or a floating window, your choice)
+running the agent CLI you pick: <a
+href="https://opencode.ai">opencode</a> by default, or Claude Code,
+Codex, pi, Antigravity CLI, Hermes. Settings → AI → Agent lists them
+(installed first; a missing one opens the Store) and takes any custom
+command line. The list comes from the app catalog, so new agents arrive
+with the Store's Update list; <code>[[assistant_agent]]</code> in
+config.toml adds or adjusts one by hand.</li>
+<li>Settings → AI → Working folder: the code folder <code>~/code</code>
+(default), ask each launch (folder picker), the AI folder, or another
+folder. Outside the AI folder opencode, Claude Code and pi get the
+briefing through their own flags; nothing is written into your
+folder.</li>
+<li>Every agent starts with the same <code>AGENTS.md</code>: the
+desktop, your saved systems, the tetron suite, and how to work on its
+code in <code>~/code</code> (spec first, branch, test, install an own
+build, <code>tetron-wm reload</code>).</li>
+<li>Desktop tools over MCP (Settings → AI, off by default): the agent
+starts <code>tetron-wm mcp</code> and gets windows, launch, tile, themes
+and screenshots as tools. Nothing runs while no agent does.</li>
+<li>It is told about the desktop: the control commands
+(<code>tetron-wm launch</code>, <code>tile</code>, <code>theme</code>,
+<code>msg</code>), the logs, and your saved systems.</li>
+<li>It can also drive the desktop from any shell with the same commands,
+so scripts can too: <code>tetron-wm launch htop</code>,
+<code>tetron-wm tile</code>.</li>
+</ul>
+<h2 id="power-and-servers">Power and servers</h2>
+<ul>
+<li><strong>Power menu.</strong> Launcher → Power offers Suspend, Reboot
+and Power off for the computer, each confirmed first.
+<code>[power_commands]</code> changes how they run, and
+<code>power_menu = false</code> removes them for machines that must stay
+up.</li>
+<li><strong>Bare console.</strong> Runs on a raw Linux console with
+VTium (colors, mouse and real pictures), or the kmscon fork (colors,
+mouse) or the <code>gpm</code> mouse service where VTium is not
+available, and can autologin and start itself at boot. See <a
+href="SETUP_tetron-wm_bare_console_vtium_kmscon.html">SETUP_tetron-wm_bare_console_vtium_kmscon.md</a>.</li>
+</ul>
+<h2 id="tetron-mesh-vpn">tetron mesh VPN</h2>
+<p>If <a href="https://github.com/tetronos/tetron">tetron</a> is
+installed, a tray segment shows its status (<code>⇄</code> with a peer
+count and a direct or relay dot). Its popover toggles tetron or single
+networks on and off and opens a terminal into the tetron CLI or <a
+href="https://github.com/tetronos/tetron-tui">tetron-tui</a>. If tetron
+is absent or not running, the segment hides and nothing else
+changes.</p>
+<h2 id="configuration">Configuration</h2>
+<p>All of it is optional. <a
+href="https://github.com/tetronos/tetron-wm/blob/main/config.example.toml">config.example.toml</a>
+is a ready-to-copy file with every option at its default, and <a
+href="CONFIG.html">CONFIG.md</a> is the full reference with recipes for
+common setups.</p>
+</body>
+</html>

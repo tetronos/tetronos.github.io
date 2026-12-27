@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installing tetron-wm: methods, collections and
+setups · tetron-wm</title>
+<link rel="icon" href="images/icon.svg">
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#58a6ff; } }
+body { margin:0 auto; max-width:60rem; padding:1.5rem 1rem 4rem; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,sans-serif; }
+nav { color:var(--muted); margin-bottom:1.5rem; } a { color:var(--link); }
+h1,h2 { border-bottom:1px solid var(--line); padding-bottom:.3rem; line-height:1.25; }
+code,pre { font-family:ui-monospace,monospace; font-size:.88em; background:var(--code); border-radius:4px; }
+code { padding:.15em .35em; overflow-wrap:anywhere; } pre { padding:.8rem 1rem; overflow-x:auto; } pre code { padding:0; font-size:1em; overflow-wrap:normal; }
+table { border-collapse:collapse; display:block; overflow-x:auto; } th,td { border:1px solid var(--line); padding:.35rem .7rem; text-align:left; vertical-align:top; }
+img { max-width:100%; }
+</style>
+</head>
+<body>
+<nav><a href="https://tetronos.github.io/">tetronos</a> / <a href="index.html">tetron-wm</a></nav>
+<h1 id="installing-tetron-wm-methods-collections-and-setups">Installing
+tetron-wm: methods, collections and setups</h1>
+<p>Three separate choices make up an install. <strong>How</strong>
+tetron-wm arrives (the suite installer, <code>install.sh</code>, the
+<code>.deb</code> packages, or a source build). <strong>How
+much</strong> comes with it (the collection: minimal, desktop or
+extras). And, on Linux, <strong>how the console is set up</strong>
+(nothing, kmscon, or tetron-wm at login or at boot). This page covers
+each, then shows them together in one table.</p>
+<h2 id="the-short-version">The short version</h2>
+<p>For most people, one command, then answer two questions (the
+collection, then what kind of machine this is):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://tetronos.github.io/tetron-wm/install.sh <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div>
+<p>Press Enter at each question to take the default: the essentials
+collection, and the setup that suits the machine. Running it again later
+is safe; it only adds what is missing.</p>
+<h2 id="collections">Collections</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Collection</th>
+<th>What you get</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>minimal</td>
+<td>tetron-wm only. Everything works that needs no other program;
+features that need one (image wallpaper, video, PDF pages, sound
+controls, ...) stay off until that program is installed.</td>
+</tr>
+<tr class="even">
+<td>essentials (default)</td>
+<td>tetron-wm plus the tools its features use: tetron-ladybird (Debian
+and Ubuntu amd64, from the <a
+href="https://tetronos.github.io/apt">tetronos apt repo</a>), chafa,
+mpv, fbi, poppler-utils, w3m, htop, upower, gpm, xclip and wl-clipboard
+(with a desktop session), alsa-utils, openssh-client, sshpass, sshfs,
+7zip, unzip, gnupg, python3, curl, console fonts, the DejaVu font, mc
+and vim; also fresh, uv, catt, casttui, the Symbols Nerd Font and
+opencode (the agent of ✦ AI), which no distribution packages. And one
+good app per need: tree, gdu, gdisk, parted, rsync, pstree, fastfetch,
+qalc, bc, earlyoom, systemd-timesyncd, nano, wget, lynx, tmux, mosh,
+dig, traceroute, whois, netcat, timg, git, jq, ripgrep, fd, fzf, man,
+tldr and pulsemixer.</td>
+</tr>
+<tr class="odd">
+<td>recommended</td>
+<td>essentials plus a curated pick in every category: disks and backup
+(ncdu, duf, smartmontools, nvme-cli, testdisk, ddrescue, unar, rclone,
+restic), system (btop, nvtop, lnav, lm-sensors, s-tui, powertop,
+needrestart, ufw, installed but not enabled), containers (podman,
+podman-compose, distrobox), office (micro, sc-im, visidata, glow,
+pandoc, hunspell, qpdf, catdoc, docx2txt), web and mail (aria2, aerc,
+newsboat, weechat), productivity (calcurse, taskwarrior, pass, kpcli),
+network (nethogs, mtr, nmap, iperf3, iftop, wavemon, xh, termshark,
+tcpdump, arp-scan), images (imagemagick, exiftool, durdraw, catimg),
+programming (lazygit, tig, delta, yq, bat, neovim, build-essential,
+python3-venv, shellcheck, gh, direnv, entr, just, hyperfine, gdb,
+strace) and media (cmus, ffmpeg, cava, mediainfo, sox); also croft,
+pyradio, llm (with its Ollama plugin), yt-dlp (with deno, the JS runtime
+it needs for YouTube, inside its own environment) and freebuff, which no
+distribution packages (croft and freebuff on Linux only).</td>
+</tr>
+<tr class="even">
+<td>extras</td>
+<td>recommended plus the extra apps added over time (none yet).</td>
+</tr>
+</tbody>
+</table>
+<p>A name a system does not package is skipped there (for example
+lazygit on Fedora, timg on Arch).</p>
+<p>System services (PipeWire for sound, NetworkManager for Wi-Fi, BlueZ
+for Bluetooth) are never part of a collection: the suite installer asks
+about them separately, defaulting to no, because they change how the
+machine manages sound, network and Bluetooth. No size installs an SSH
+server.</p>
+<p>The collections are the same everywhere: the suite installer's list,
+the <code>tetron-wm-desktop</code>, <code>tetron-wm-essentials</code>,
+<code>tetron-wm-recommended</code> and <code>tetron-wm-extras</code>
+packages and the Store all come from the collections in tetron-appstore
+(<a
+href="https://github.com/tetronos/tetron-appstore">https://github.com/tetronos/tetron-appstore</a>,
+<code>collections/</code>). Each catalog release there publishes the
+catalog and the suite list (<a
+href="https://tetronos.github.io/tetron-appstore/">https://tetronos.github.io/tetron-appstore/</a>)
+and builds the essentials, recommended and extras packages, so the
+collections grow without a tetron-wm release; tetron-wm, the Store and
+the suite installer read the published copy, and tetron-wm and the Store
+check for a new one once a day.</p>
+<h2 id="ways-to-install">Ways to install</h2>
+<p><strong>The suite installer</strong>
+(<code>install-tetron-wm-suite.sh</code>) is the front door. It installs
+tetron-wm, the apps of the collection you choose and, if you ask, the
+console setup. On Debian and Ubuntu it uses the <code>.deb</code>
+packages when the release has them, so apt manages tetron-wm and the
+whole app set; elsewhere it uses the system's package manager (dnf,
+pacman, Homebrew). Options:
+<code>--size minimal|essentials|recommended|extras</code>
+(<code>desktop</code> is read as essentials),
+<code>--profile terminal|console|login|appliance</code>, <code>-y</code>
+(take every default), <code>--dry-run</code> (print the plan, change
+nothing), <code>--help</code>.</p>
+<p><strong><code>install.sh</code></strong> installs tetron-wm only: the
+<code>.deb</code> on Debian and Ubuntu when the release has one,
+otherwise the prebuilt binary in <code>/usr/local/bin</code> (or
+<code>TETRON_WM_BIN_DIR</code>). When it finishes it prints the suite
+installer command for the apps.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/tetronos/tetron-wm/main/install.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div>
+<p><strong>The <code>.deb</code> packages</strong>, from the <a
+href="https://github.com/tetronos/tetron-wm/releases">releases page</a>,
+for Debian 12 and later and Ubuntu 22.04 and later:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Package</th>
+<th>What it installs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tetron-wm_&lt;version&gt;_amd64.deb</code> (or
+<code>_arm64</code>)</td>
+<td>tetron-wm, <code>tetron-wm-startpage</code>,
+<code>tetron-aimode</code> and the docs. Adds no other package.</td>
+</tr>
+<tr class="even">
+<td><code>tetron-wm-desktop_&lt;version&gt;_all.deb</code></td>
+<td>tetron-appstore (a Depends, from the tetronos apt repo) and the
+tools tetron-wm's features use (the tetron-wm-tools collection) as
+Recommends (apt installs Recommends by default; each can be removed
+later), and the two systemd units (not enabled).</td>
+</tr>
+<tr class="odd">
+<td><code>tetron-wm-essentials_&lt;version&gt;_all.deb</code></td>
+<td>the essentials collection: recommends the essential apps.</td>
+</tr>
+<tr class="even">
+<td><code>tetron-wm-recommended_&lt;version&gt;_all.deb</code></td>
+<td>the recommended collection.</td>
+</tr>
+<tr class="odd">
+<td><code>tetron-wm-extras_&lt;version&gt;_all.deb</code></td>
+<td>the extras collection.</td>
+</tr>
+</tbody>
+</table>
+<p>Each collection package stands alone and brings only its own apps;
+install the ones you want together.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt install ./tetron-wm_<span class="op">&lt;</span>version<span class="op">&gt;</span>_amd64.deb ./tetron-wm-desktop_<span class="op">&lt;</span>version<span class="op">&gt;</span>_all.deb ./tetron-wm-essentials_<span class="op">&lt;</span>version<span class="op">&gt;</span>_all.deb</span></code></pre></div>
+<p>This gives the same packages as the suite installer, without the apps
+no distribution packages (fresh, uv, catt, casttui, the Nerd Font,
+opencode; with recommended also croft, pyradio, llm, yt-dlp, freebuff)
+and without the console setup. On a machine with no mouse device
+(<code>/dev/input/mice</code> missing: headless servers, many VMs), add
+<code>gpm-</code> to that command: Debian's gpm, the console mouse,
+fails to install there. The suite installer does this for you, and
+Systems &gt; Add Remote installs gpm on a remote only when it has a
+mouse device. Over ssh the mouse comes from your own terminal, so a
+remote never needs gpm for that.</p>
+<h2 id="deb-or-binary">Deb or binary</h2>
+<p>tetron-wm is installed one way per machine, and you choose it:</p>
+<ul>
+<li><strong>deb</strong>: the apt package. The installer also adds the
+tetronos apt repository (<a
+href="https://tetronos.github.io/apt">https://tetronos.github.io/apt</a>)
+by installing its package, <code>tetronos-apt-source</code>, which owns
+<code>/etc/apt/sources.list.d/tetronos.sources</code> and the signing
+key. From then on <code>apt upgrade</code> updates tetron-wm and the
+collection packages. The key is checked against the SHA256 pinned in
+<code>install.sh</code> before apt uses it.
+<code>TETRON_WM_NO_APT_REPO=1</code> installs the package without the
+repository. On TetronOS the repository is already there.</li>
+<li><strong>binary</strong>: a prebuilt release binary. Where the
+tetron-wm package is installed, it stays installed: its binary is set
+aside with <code>dpkg-divert</code> (to
+<code>/usr/bin/tetron-wm.packaged</code>) and the release binary goes to
+<code>/usr/bin/tetron-wm</code>. The collection packages,
+<code>tetronos-desktop</code> on TetronOS, the systemd units and the
+autostart keep working and run that binary, and an
+<code>apt upgrade</code> of the package only updates the set-aside file.
+Without the package the binary replaces a copy that is already there,
+else goes to <code>/usr/local/bin</code> (or
+<code>TETRON_WM_BIN_DIR</code>).</li>
+</ul>
+<p>Choose with the suite installer (<code>--method deb|binary</code>; it
+asks on Debian and Ubuntu, default the current method) or with
+<code>install.sh</code> (<code>TETRON_WM_METHOD=deb|binary</code>).</p>
+<p>Back to the package (removes the binary and the diversion, the
+packaged binary returns, apt updates it again):</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/tetronos/tetron-wm/main/install.sh <span class="kw">|</span> <span class="va">TETRON_WM_METHOD</span><span class="op">=</span>deb <span class="fu">sh</span></span></code></pre></div>
+<p>The same through the tetronos installer or the suite installer:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://tetronos.github.io/install.sh <span class="kw">|</span> <span class="fu">bash</span> <span class="at">-s</span> <span class="at">--</span> tetron-wm <span class="at">--method</span> deb</span></code></pre></div>
+<p>The repository stays when you switch to binary. Running
+<code>install.sh</code> with no method on a machine where the package's
+binary is set aside changes nothing and exits 4. A live session (running
+from the USB stick) warns that the change is lost at reboot.</p>
+<h2 id="console-setups-debian-and-ubuntu">Console setups (Debian and
+Ubuntu)</h2>
+<p>Asked by the suite installer as "How will you use tetron-wm on this
+machine?", or given with <code>--profile</code>. The default is terminal
+on a desktop and over SSH, and login at the text console of a machine
+without a desktop:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Setup</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>terminal</td>
+<td>tetron-wm runs in a terminal: a window on a desktop, or over SSH to
+a machine with no display. No console changes.
+<code>--profile gui</code> is the older name and still works.</td>
+</tr>
+<tr class="even">
+<td>console</td>
+<td>Installs kmscon (a console with truecolor and mouse) on a text
+console with a normal login prompt; you start <code>tetron-wm</code>
+yourself.</td>
+</tr>
+<tr class="odd">
+<td>login</td>
+<td>The same, and tetron-wm starts after you log in on that
+console.</td>
+</tr>
+<tr class="even">
+<td>appliance</td>
+<td>The console and tetron-wm after the login on tty3. Only with
+<code>--appliance</code> (or <code>--profile appliance</code>); add
+<code>--autologin</code> to skip the password, and anyone at the
+keyboard gets your account.</td>
+</tr>
+</tbody>
+</table>
+<p>The console goes on tty3 (Ctrl+Alt+F3), the same layout as TetronOS:
+tty1 (Ctrl+Alt+F1) keeps the plain login as the rescue console, and with
+vtium, F4 and F5 give more users their own login. At boot the screen
+shows tty3, unless a desktop login (lightdm, gdm, sddm) is enabled: then
+that shows and tty3 is one key away
+(<code>sudo tetron-wm console boot console</code> keeps the desktop
+installed but shows tty3 at boot). Automatic login is off unless you ask
+for it (<code>--autologin</code>, or later
+<code>sudo tetron-wm console autologin on NAME</code>). A re-run of the
+script keeps a console on the VT it is on. To move one that an earlier
+version set up on tty1 or tty2 to tty3, run the script with
+<code>--uninstall</code>, then again without it.
+<code>--uninstall</code> reverses the console changes. The
+<code>.deb</code> packages never change the console. vtium is enabled at
+boot next to a display manager only when its unit does not wait on it
+(vtium 0.1.0~alpha.12-1tetronos2 or later): an older vtium there hangs a
+boot with a splash screen. <code>--repair</code> fixes a machine an
+earlier run left that way; run it from recovery mode or over SSH.</p>
+<h2 id="everything-together">Everything together</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>minimal</th>
+<th>essentials</th>
+<th>recommended, extras</th>
+<th>Console setups</th>
+<th>Updated by</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>suite installer, Debian and Ubuntu</td>
+<td>yes</td>
+<td>yes (<code>tetron-wm-desktop</code> and
+<code>tetron-wm-essentials</code>)</td>
+<td>yes (<code>tetron-wm-recommended</code>,
+<code>tetron-wm-extras</code>)</td>
+<td>all</td>
+<td>Settings &gt; Updates (through apt)</td>
+</tr>
+<tr class="even">
+<td>suite installer, Fedora, Arch</td>
+<td>yes</td>
+<td>yes (dnf, pacman)</td>
+<td>yes</td>
+<td>none yet (the kmscon installer supports Debian and Ubuntu only)</td>
+<td>Settings &gt; Updates</td>
+</tr>
+<tr class="odd">
+<td>suite installer, macOS</td>
+<td>yes</td>
+<td>yes (Homebrew)</td>
+<td>yes</td>
+<td>none (no text console)</td>
+<td>Settings &gt; Updates</td>
+</tr>
+<tr class="even">
+<td><code>install.sh</code> alone</td>
+<td>yes</td>
+<td>add later with the suite installer or Settings</td>
+<td>add later</td>
+<td>none</td>
+<td>Settings &gt; Updates</td>
+</tr>
+<tr class="odd">
+<td><code>.deb</code> by hand</td>
+<td><code>tetron-wm</code></td>
+<td>add <code>tetron-wm-desktop</code> and
+<code>tetron-wm-essentials</code></td>
+<td>add <code>tetron-wm-recommended</code>,
+<code>tetron-wm-extras</code></td>
+<td>none</td>
+<td>Settings &gt; Updates (through apt)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="growing-the-collection-later">Growing the collection later</h2>
+<ul>
+<li>Inside tetron-wm: <strong>Settings &gt; App Collections</strong>
+shows the chosen collections and how many of their apps are missing, as
+tetron-appstore answers it
+(<code>tetron-appstore collection list</code>). Enter opens a box per
+collection (ticking one ticks the collections it advises, which can be
+unticked), a box for the apps with their own installers (ticked by
+default) and Apply. Apply shows a confirmation first: the apps it adds,
+what removing an unticked collection takes, the download size on Debian
+and Ubuntu. Then tetron-appstore installs and removes in a terminal
+window, where sudo can ask for your password; ticking an installed
+collection again adds what a newer release added. Remove takes only the
+apps tetron-appstore installed for that collection and no other chosen
+collection lists, and never a package another installed package needs.
+The same works from a shell:
+<code>tetron-appstore collection list</code>, <code>plan</code>,
+<code>install</code>, <code>remove</code> (each with
+<code>--json</code>).</li>
+<li>From a shell: run the suite installer again with
+<code>--size essentials</code>, <code>--size recommended</code> or
+<code>--size extras</code> (<code>--no-scripts</code> leaves out the
+apps no distribution packages).</li>
+</ul>
+<p>Leaving a collection on Debian and Ubuntu:
+<code>sudo apt remove tetron-wm-extras</code> (or
+<code>tetron-wm-recommended</code>, <code>tetron-wm-essentials</code>);
+the apps it brought stay until <code>sudo apt autoremove</code>. The
+others stay: no collection package depends on another. Older collection
+packages did (recommended depended on essentials), so apt may have
+marked a smaller one as installed only as a dependency;
+<code>tetron-appstore collection migrate</code> marks it as manually
+installed, and <code>collection install</code> and <code>remove</code>
+do this first.</p>
+<h2 id="updating">Updating</h2>
+<p>Settings &gt; Updates, or <code>install.sh</code> again. Settings
+&gt; Updates first runs <code>uv self update</code> and
+<code>uv tool upgrade --all</code> when uv is installed, so uv and the
+apps it installed (catt, casttui, pyradio, llm, yt-dlp) stay current;
+opencode and freebuff are replaced with their checked release when a
+newer one exists, and croft updates itself. On Debian and Ubuntu with
+the package installed, the update installs the new release
+<code>.deb</code> with apt, and also moves the collection packages to
+the release, up to the largest one installed, so apps added to a
+collection arrive with the update. A tetron-wm installed without the
+package is updated in place; <code>--method deb</code> makes it the
+package.</p>
+<h2 id="removing">Removing</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Installed with</th>
+<th>Remove with</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>the <code>.deb</code> packages</td>
+<td><code>sudo apt remove tetron-wm-extras tetron-wm-desktop tetron-wm</code>,
+then <code>sudo apt autoremove</code> for the apps</td>
+</tr>
+<tr class="even">
+<td>the suite installer or <code>install.sh</code></td>
+<td><code>install-tetron-wm-suite.sh --uninstall --purge</code>: console
+changes, then tetron-wm (through apt when it is the package, with its
+desktop and extras packages) and <code>~/.config/tetron-wm</code>, each
+confirmed; apps stay installed as ordinary packages; the apt repository
+stays (<code>sudo apt remove tetronos-apt-source</code> removes it)</td>
+</tr>
+</tbody>
+</table>
+<p><code>install.sh</code> (run as a user) and the suite installer
+create <code>~/code</code> when it is missing: the folder ✦ AI clones
+and builds suite code in, listed as Code in the Files sidebar. An
+existing <code>~/code</code> is never touched.</p>
+<p>The suite installer records its choices (collection, method, console
+setup) in <code>~/.config/tetron-wm/suite-state</code>; Settings &gt;
+About shows the method and collection.</p>
+</body>
+</html>
