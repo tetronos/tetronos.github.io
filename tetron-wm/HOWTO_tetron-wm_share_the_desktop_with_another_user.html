@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to share the tetron-wm desktop with another
+user · tetron-wm</title>
+<link rel="icon" href="images/icon.svg">
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#58a6ff; } }
+body { margin:0 auto; max-width:60rem; padding:1.5rem 1rem 4rem; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,sans-serif; }
+nav { color:var(--muted); margin-bottom:1.5rem; } a { color:var(--link); }
+h1,h2 { border-bottom:1px solid var(--line); padding-bottom:.3rem; line-height:1.25; }
+code,pre { font-family:ui-monospace,monospace; font-size:.88em; background:var(--code); border-radius:4px; }
+code { padding:.15em .35em; overflow-wrap:anywhere; } pre { padding:.8rem 1rem; overflow-x:auto; } pre code { padding:0; font-size:1em; overflow-wrap:normal; }
+table { border-collapse:collapse; display:block; overflow-x:auto; } th,td { border:1px solid var(--line); padding:.35rem .7rem; text-align:left; vertical-align:top; }
+img { max-width:100%; }
+</style>
+</head>
+<body>
+<nav><a href="https://tetronos.github.io/">tetronos</a> / <a href="index.html">tetron-wm</a></nav>
+<h1 id="how-to-share-the-tetron-wm-desktop-with-another-user">How to
+share the tetron-wm desktop with another user</h1>
+<p>Several terminals can show the same running desktop at once. One of
+them has control: its keyboard and mouse work, and its size is the size
+of the desktop. All others watch. This works between terminals on one
+computer and over ssh, needs no extra program, and opens no port.</p>
+<p>Use it to help somebody, to work on a problem together, or to
+continue on the laptop what you started at the desk. To put the desktop
+on a TV see <a
+href="HOWTO_tetron-wm_cast_the_desktop_to_a_chromecast.html">HOWTO_tetron-wm_cast_the_desktop_to_a_chromecast.md</a>,
+and for a video call see <code>tetron-wm share</code> there.</p>
+<h2 id="quick-start">Quick start</h2>
+<ol type="1">
+<li>The host starts <code>tetron-wm</code> as always.</li>
+<li>The other person runs this on their own computer, where
+<code>host</code> is the computer with the desktop and <code>user</code>
+the account that runs it:</li>
+</ol>
+<pre><code>ssh -t user@host tetron-wm attach -r --as Anna</code></pre>
+<ol start="3" type="1">
+<li>The host sees a red <code>ANNA WATCHING</code> in the menubar.</li>
+</ol>
+<p><code>-t</code> is needed because ssh gives a command no terminal by
+default. After a plain <code>ssh user@host</code>, type
+<code>tetron-wm attach -r</code> in the shell.</p>
+<h2 id="watch-or-control">Watch or control</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tetron-wm</code> or <code>tetron-wm attach</code></td>
+<td>control the desktop; refused while another terminal has control</td>
+</tr>
+<tr class="even">
+<td><code>tetron-wm attach -c</code> (<code>--control</code>)</td>
+<td>take control; the terminal that had it stays connected and
+watches</td>
+</tr>
+<tr class="odd">
+<td><code>tetron-wm attach -d</code> (<code>--detach</code>)</td>
+<td>take the session over; everybody else is detached, guests too</td>
+</tr>
+<tr class="even">
+<td><code>tetron-wm attach -r</code> (<code>--view</code>)</td>
+<td>watch only; this terminal can never get control</td>
+</tr>
+</tbody>
+</table>
+<p>Use <code>-c</code> to work together, and <code>-d</code> when you
+move to another computer yourself, so that no other screen keeps showing
+your work. With <code>-c</code> everybody stays.</p>
+<p><code>--as NAME</code> sets the name the others see, and
+<code>-s SESSION</code> picks a named session. <code>tetron-wm ls</code>
+shows in the column GUESTS how many terminals watch.</p>
+<p>There is no question to the host before somebody takes control.
+Anyone who can log in to the account can run <code>attach -c</code> or
+<code>-d</code>, so the ssh key is the permission. To let somebody only
+watch, give them a limited key (below).</p>
+<h2 id="while-you-watch">While you watch</h2>
+<p>The last row is a bar that says who has control and has buttons to
+click.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Key or mouse</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>arrow keys, <code>PageUp</code>, <code>PageDown</code>,
+<code>Home</code>, <code>End</code></td>
+<td>move the view, when the desktop is larger than your terminal</td>
+</tr>
+<tr class="even">
+<td>wheel (with <code>Shift</code> sideways), or drag</td>
+<td>the same with the mouse</td>
+</tr>
+<tr class="odd">
+<td><code>f</code></td>
+<td>follow the pointer and the typing again</td>
+</tr>
+<tr class="even">
+<td><code>t</code></td>
+<td>take control back (only on a terminal that had control before)</td>
+</tr>
+<tr class="odd">
+<td><code>q</code></td>
+<td>leave</td>
+</tr>
+</tbody>
+</table>
+<p>Every terminal shows the best pictures it can: real ones with Kitty
+graphics, else colored blocks.</p>
+<h2 id="move-control">Move control</h2>
+<ol type="1">
+<li>Somebody runs <code>tetron-wm attach -c</code>. The windows are laid
+out for that terminal. A floating window that does not fit is made
+smaller or moved inside, and returns to its place later.</li>
+<li>The terminal that had control shows <code>NAME HAS CONTROL</code>.
+<code>t</code> takes control back.</li>
+<li>When the terminal in control detaches (leader <code>q</code>),
+control returns to the one that had it last. If there is none, the visit
+of everyone else ends.</li>
+</ol>
+<p>After you lose control, your keys do nothing until you pause for two
+seconds. This way the rest of a word you were typing does not press
+<code>t</code> or <code>q</code>.</p>
+<p>Somebody who watches with <code>attach -r</code> and has a normal key
+presses <code>q</code> and runs <code>tetron-wm attach -c</code>.</p>
+<p>A terminal that was detached by <code>attach -d</code> prints who
+took over. <code>tetron-wm attach -c</code> there takes control back and
+lets the other one watch.</p>
+<h2 id="see-and-remove-who-watches">See and remove who watches</h2>
+<p>The red <code>WATCHING</code> marker stays in the menubar while
+anybody watches. Click it, or press leader <code>u</code>, for a menu
+that removes one viewer or all of them. A terminal that had control
+before is in this list too: a desktop left open elsewhere keeps showing
+what you do until you remove it or close it there.</p>
+<p>At most 8 guests can watch at a time.</p>
+<h2 id="when-a-connection-drops">When a connection drops</h2>
+<p>If the terminal in control loses its connection, the others keep the
+desktop for 60 seconds. Attach again in that time and everything goes
+on. A terminal that had control before can press <code>t</code> at once,
+and gets control when the time is over. Apps keep running in any
+case.</p>
+<p>After a reload or an update the terminals that watch come back by
+themselves.</p>
+<p>The server may notice a dead connection only after minutes, and until
+then the old terminal counts as in control.
+<code>tetron-wm attach -d</code> takes over at once.
+<code>ClientAliveInterval 15</code> in <code>/etc/ssh/sshd_config</code>
+makes the server notice sooner (<a
+href="https://man.openbsd.org/sshd_config#ClientAliveInterval">sshd_config
+manual</a>).</p>
+<h2 id="a-key-that-can-only-watch">A key that can only watch</h2>
+<p>A normal ssh key gives a full shell. For somebody who should only
+watch, add their public key to <code>~/.ssh/authorized_keys</code> on
+the host with this in front, all on one line:</p>
+<pre><code>restrict,pty,command=&quot;/usr/local/bin/tetron-wm attach -r --as Anna&quot; ssh-ed25519 AAAA... anna</code></pre>
+<ul>
+<li><code>command=</code> runs this and nothing else, whatever the other
+side asks for. They connect with plain <code>ssh user@host</code>.
+<code>command -v tetron-wm</code> prints the path to write here.</li>
+<li><code>restrict</code> turns off everything else ssh offers, such as
+port forwarding (<a
+href="https://man.openbsd.org/sshd#AUTHORIZED_KEYS_FILE_FORMAT">sshd
+manual, authorized_keys</a>).</li>
+<li><code>pty</code> allows a terminal again, which tetron-wm
+needs.</li>
+<li>The name comes from the host here, so the guest can not choose
+another one.</li>
+</ul>
+<p>Delete the line to end the access. That does not end a visit that is
+going on; remove the guest in the menu for that.</p>
+<h2 id="before-you-share">Before you share</h2>
+<ul>
+<li>Everybody who watches sees everything on the desktop, including text
+in terminals and notifications. Close or minimize what they should not
+see.</li>
+<li>Whoever has control works as your user: they can open files, use the
+clipboard history and run commands. Give control only to people you
+would give your keyboard to.</li>
+<li>With a normal key the name and address in the marker are only what
+the other side says. With a limited key the name is the one you
+wrote.</li>
+</ul>
+<h2 id="if-it-does-not-work">If it does not work</h2>
+<ul>
+<li><strong>"nobody uses this session at the moment"</strong>: guests
+need a host. Start <code>tetron-wm</code> first.</li>
+<li><strong>"the running session is older than this program"</strong>:
+run <code>tetron-wm reload</code> on the host.</li>
+<li><strong>The other terminal ends instead of watching</strong>:
+<code>attach -d</code> does that, use <code>attach -c</code>. If it ends
+with <code>-c</code> too, it was opened with a version before 0.15.57:
+start <code>tetron-wm</code> there again.</li>
+</ul>
+</body>
+</html>

@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup: tetron-wm on a bare VC tty with VTium (or
+kmscon) · tetron-wm</title>
+<link rel="icon" href="images/icon.svg">
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#58a6ff; } }
+body { margin:0 auto; max-width:60rem; padding:1.5rem 1rem 4rem; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,sans-serif; }
+nav { color:var(--muted); margin-bottom:1.5rem; } a { color:var(--link); }
+h1,h2 { border-bottom:1px solid var(--line); padding-bottom:.3rem; line-height:1.25; }
+code,pre { font-family:ui-monospace,monospace; font-size:.88em; background:var(--code); border-radius:4px; }
+code { padding:.15em .35em; overflow-wrap:anywhere; } pre { padding:.8rem 1rem; overflow-x:auto; } pre code { padding:0; font-size:1em; overflow-wrap:normal; }
+table { border-collapse:collapse; display:block; overflow-x:auto; } th,td { border:1px solid var(--line); padding:.35rem .7rem; text-align:left; vertical-align:top; }
+img { max-width:100%; }
+</style>
+</head>
+<body>
+<nav><a href="https://tetronos.github.io/">tetronos</a> / <a href="index.html">tetron-wm</a></nav>
+<h1 id="setup-tetron-wm-on-a-bare-vc-tty-with-vtium-or-kmscon">Setup:
+tetron-wm on a bare VC tty with VTium (or kmscon)</h1>
+<p>Practical reference for running tetron-wm on a raw Linux virtual
+console (no X11 / Wayland), through <strong>VTium</strong> (truecolor,
+mouse and real pictures) or, where VTium is not available, the
+maintained <strong>kmscon</strong> (truecolor and mouse). It ends with a
+wallpaper and a persistent console on <strong>tty3</strong>
+(Ctrl+Alt+F3), more users on <strong>tty4</strong> and
+<strong>tty5</strong> (VTium), and tty1 (Ctrl+Alt+F1) kept as the plain
+rescue login. This is the same layout as TetronOS.</p>
+<p>For the <em>why</em> behind each piece (the console stack, how the
+wallpaper renders, the autologin chain) read the illustrated walkthrough
+<strong><a
+href="tetron-wm_bare_console_guide.html"><code>tetron-wm_bare_console_guide.html</code></a></strong>.
+This file is the copy-paste companion.</p>
+<p>Two routes to the same result:</p>
+<ul>
+<li><strong><a href="#path-a-easy-scripted">Path A, easy
+(scripted)</a></strong>: the repo's install scripts do the work.</li>
+<li><strong><a href="#path-b-by-hand">Path B, by hand</a></strong>:
+every package, build and font done manually, for when you want control
+or the scripts do not fit your distro.</li>
+</ul>
+<p>Then both paths share <strong><a
+href="#configure-both-paths">Configure</a></strong>, <strong><a
+href="#persist-on-tty3-both-paths">Persist on tty3</a></strong> and
+<strong><a href="#troubleshooting">Troubleshooting</a></strong>.</p>
+<p>Target: Debian 13+, Ubuntu 24.04+ (amd64) or Arch for VTium; Debian
+trixie (apt) or Ubuntu/Mint (source build) for kmscon. Replace user
+<code>erik</code> with your own throughout. Legend: <code>$</code> =
+your user, <code>#</code> = root/sudo. Switch VTs with Ctrl+Alt+F1 …
+F6.</p>
+<hr />
+<h2 id="what-you-need">What you need</h2>
+<p><strong>Required:</strong> tetron-wm and a console program:</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>VTium (default)</th>
+<th>kmscon (fallback)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Truecolor, mouse</td>
+<td>yes</td>
+<td>yes (the maintained Aetf fork)</td>
+</tr>
+<tr class="even">
+<td>Real pictures (Kitty graphics, sixel)</td>
+<td>yes: wallpaper, image viewer and app pictures as images</td>
+<td>no: pictures drawn as cells by chafa</td>
+</tr>
+<tr class="odd">
+<td>More users on F4, F5</td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr class="even">
+<td>Login <code>TERM</code></td>
+<td><code>xterm-vtium</code></td>
+<td><code>xterm-256color</code></td>
+</tr>
+<tr class="odd">
+<td>Where</td>
+<td>Debian 13+, Ubuntu 24.04+ amd64, Arch (AUR)</td>
+<td>Debian trixie-backports, else built from source</td>
+</tr>
+</tbody>
+</table>
+<p>VTium (<a
+href="https://github.com/vtium/vtium">https://github.com/vtium/vtium</a>)
+is the console of TetronOS since v0.15.9. kmscon stays the fallback: on
+a VT where VTium fails, VTium starts kmscon if it is installed.</p>
+<p><strong>Optional:</strong> <strong>chafa</strong> (the image
+wallpaper on kmscon or a raw VT; VTium shows the picture without it) · a
+<strong>Symbols Nerd Font</strong> (only for
+<code>icon_style = "nerd"</code>; the default needs no font) ·
+<strong>gpm</strong> (mouse on a raw VT <em>without</em> VTium or
+kmscon) · <strong>tetron</strong> + <strong>tetron-tui</strong> (<a
+href="https://github.com/tetronos/tetron-tui">https://github.com/tetronos/tetron-tui</a>,
+the mesh-VPN tray segment only; the desktop runs fine without them).</p>
+<p>The console program only matters at the physical console. Over SSH
+your client is the terminal and tetron-wm just runs in it.</p>
+<hr />
+<h2 id="path-a-easy-scripted">Path A, easy (scripted)</h2>
+<p>Shortcut: <code>install-tetron-wm-suite.sh</code> does all of Path A
+and the login console and autostart from "Persist on tty3" in one
+prompted run (<code>--profile login</code>: a normal login prompt,
+tetron-wm starts after you log in; it then asks "Do you want to log in
+automatically?", default no, and <code>--autologin</code> answers yes;
+<code>--dry-run</code> to preview, <code>--uninstall</code> to undo,
+<code>--repair</code> to fix what an earlier run set up wrong). It picks
+VTium where <code>install-vtium.sh</code> supports the system, else
+kmscon; <code>--console-program vtium|kmscon|auto</code> chooses. The
+steps below are what it automates.</p>
+<h3 id="a1-install-tetron-wm">A1. Install tetron-wm</h3>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://raw.githubusercontent.com/tetronos/tetron-wm/main/install.sh <span class="kw">|</span> <span class="fu">sh</span></span></code></pre></div>
+<p>Installs tetron-wm only: the apt package on Debian and Ubuntu once
+releases carry a <code>.deb</code>, otherwise the prebuilt binary in
+<code>/usr/local/bin</code> (using <code>sudo</code>). The tools its
+features use (chafa, gpm, sshpass, the Nerd Font and the rest) come with
+the suite script's desktop size; <code>install.sh</code> prints that
+command when it finishes:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://tetronos.github.io/tetron-wm/install.sh <span class="kw">|</span> <span class="fu">bash</span></span></code></pre></div>
+<p>For a no-sudo install set
+<code>TETRON_WM_BIN_DIR="$HOME/.local/bin"</code>, and put
+<code>~/.local/bin</code> on PATH if it is not already:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&#39;export PATH=&quot;$HOME/.local/bin:$PATH&quot;&#39;</span> <span class="op">&gt;&gt;</span> ~/.zprofile   <span class="co"># bash: ~/.bash_profile</span></span></code></pre></div>
+<h3 id="a2-install-vtium">A2. Install VTium</h3>
+<p>From a checkout of this repo:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./install-vtium.sh</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./install-vtium.sh</span> <span class="at">--check</span>    <span class="co"># verify: config, font, terminfo, units, boot hang</span></span></code></pre></div>
+<p>On Debian and Ubuntu it installs the <code>vtium</code> package from
+the tetronos apt repository when apt has it, else the <code>vtium</code>
+<code>.deb</code> of the latest TetronOS release (checked against its
+<code>SHA256SUMS</code>); on Arch the AUR package through paru or yay.
+It writes <code>/etc/vtium/vtium.conf</code> and
+<code>/etc/vtium/batch.conf</code> (see <a
+href="#b3-install-vtium">B3</a>) and a fallback that starts kmscon on a
+VT where VTium fails. It changes <strong>no</strong> getty/VT/login
+settings. Flags: <code>-y</code> (no prompt), <code>--supported</code>
+(only say whether this system can get VTium; exit 2 if not),
+<code>--no-config</code> (package only).</p>
+<p>Not supported here (exit 2): use A2-kmscon instead.</p>
+<h3 id="a2-kmscon-install-kmscon-fallback">A2-kmscon. Install kmscon
+(fallback)</h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./install-kmscon.sh</span></span></code></pre></div>
+<p>It apt-installs the maintained pair from
+<strong>trixie-backports</strong> on Debian, or <strong>builds the Aetf
+fork from source</strong> on Ubuntu/Mint (behind a confirmation prompt).
+It also installs console fonts with box/block glyphs. It changes
+<strong>no</strong> getty/VT/login settings. Useful flags:
+<code>-y</code> (no prompt), <code>--source</code> (force build),
+<code>--apt</code> (never build), <code>--no-fonts</code>.</p>
+<p>Then continue at <strong><a
+href="#configure-both-paths">Configure</a></strong>.</p>
+<hr />
+<h2 id="path-b-by-hand">Path B, by hand</h2>
+<h3 id="b1-install-tetron-wm">B1. Install tetron-wm</h3>
+<p>Prebuilt binary (resolve the tag via the redirect, not the
+rate-limited API):</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.local/bin</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="va">tag</span><span class="op">=</span><span class="va">$(</span><span class="ex">curl</span> <span class="at">-fsSI</span> https://github.com/tetronos/tetron-wm/releases/latest <span class="dt">\</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>      <span class="kw">|</span> <span class="fu">awk</span> <span class="st">&#39;tolower($1)==&quot;location:&quot;{print $2}&#39;</span> <span class="kw">|</span> <span class="fu">tr</span> <span class="at">-d</span> <span class="st">&#39;\r&#39;</span> <span class="kw">|</span> <span class="fu">sed</span> <span class="st">&#39;s#.*/tag/##&#39;</span><span class="va">)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="va">target</span><span class="op">=</span>x86_64-unknown-linux-gnu          <span class="co"># ARM64: aarch64-unknown-linux-gnu</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> <span class="st">&quot;https://github.com/tetronos/tetron-wm/releases/download/</span><span class="va">$tag</span><span class="st">/tetron-wm-</span><span class="va">$target</span><span class="st">.tar.gz&quot;</span> <span class="dt">\</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="kw">|</span> <span class="fu">tar</span> <span class="at">-xz</span> <span class="at">-C</span> ~/.local/bin tetron-wm</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> +x ~/.local/bin/tetron-wm</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&#39;export PATH=&quot;$HOME/.local/bin:$PATH&quot;&#39;</span> <span class="op">&gt;&gt;</span> ~/.zprofile   <span class="co"># bash: ~/.bash_profile</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="bu">.</span> ~/.zprofile <span class="kw">&amp;&amp;</span> <span class="fu">which</span> tetron-wm</span></code></pre></div>
+<p>There are binaries for x86_64 and aarch64 only.</p>
+<h3 id="b2-install-chafa-kmscon-or-raw-vt">B2. Install chafa (kmscon or
+raw VT)</h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get update <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> apt-get install <span class="at">-y</span> chafa</span></code></pre></div>
+<p>Under VTium the wallpaper shows as a real picture without chafa. On
+kmscon or a raw VT, without chafa the desktop falls back to a solid
+color; everything else works.</p>
+<h3 id="b3-install-vtium">B3. Install VTium</h3>
+<p>Do <strong>B3</strong>, <strong>B4 (kmscon)</strong>, or both: with
+both installed, VTium starts kmscon on a VT where it fails (the fallback
+that <code>install-vtium.sh</code> writes).</p>
+<p>Debian 13+ / Ubuntu 24.04+ (amd64): the <code>.deb</code> of the
+latest TetronOS release, checked against its <code>SHA256SUMS</code> (or
+<code>sudo apt-get install vtium</code> when the tetronos apt repository
+is set up):</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="va">u</span><span class="op">=</span>https://github.com/tetronos/tetron-os/releases/latest/download</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSLO</span> <span class="st">&quot;</span><span class="va">$u</span><span class="st">/SHA256SUMS&quot;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="va">deb</span><span class="op">=</span><span class="va">$(</span><span class="fu">awk</span> <span class="st">&#39;$2 ~ /^vtium_.*_amd64\.deb$/ {print $2; exit}&#39;</span> SHA256SUMS<span class="va">)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSLO</span> <span class="st">&quot;</span><span class="va">$u</span><span class="st">/</span><span class="va">$deb</span><span class="st">&quot;</span> <span class="kw">&amp;&amp;</span> <span class="fu">grep</span> <span class="st">&quot; </span><span class="va">$deb</span><span class="dt">\$</span><span class="st">&quot;</span> SHA256SUMS <span class="kw">|</span> <span class="fu">sha256sum</span> <span class="at">-c</span> <span class="at">-</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> <span class="st">&quot;./</span><span class="va">$deb</span><span class="st">&quot;</span> fonts-dejavu-core</span></code></pre></div>
+<p>Arch: <code>paru -S vtium</code> (or <code>yay -S vtium</code>).
+Other systems: build it, see <a
+href="https://github.com/vtium/vtium/blob/main/docs/install.md">https://github.com/vtium/vtium/blob/main/docs/install.md</a>
+.</p>
+<p>Configure it the TetronOS way. <code>/etc/vtium/vtium.conf</code>
+(set <code>xkb-layout</code> to your layout; <code>vtium.conf(5)</code>
+lists every key):</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">login</span><span class="ot">=</span><span class="st">/sbin/agetty --noclear - xterm-vtium</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">xkb-layout</span><span class="ot">=</span><span class="st">us</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">font-name</span><span class="ot">=</span><span class="st">/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">font-size</span><span class="ot">=</span><span class="dv">14</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">display-dpi</span><span class="ot">=</span><span class="dv">72</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="dt">allow-window-ops</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">touchpad-tap</span></span></code></pre></div>
+<p><code>allow-window-ops</code> lets tetron-wm set the console text
+size (Settings → Display → Console text size). Drop
+<code>touchpad-tap</code> if your vtium build does not know the key
+(<code>vtium check-config /etc/vtium/vtium.conf</code> says so).</p>
+<p>VTium renders only fonts listed in
+<code>/etc/vtium/batch.conf</code>. Create it with VTium's own list plus
+DejaVu:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">{</span> <span class="fu">ls</span> <span class="at">-d</span> /usr/share/vtium/fonts/<span class="pp">*</span> /usr/share/vtium/palettes/<span class="pp">*</span> /usr/share/vtium/pointers.svg <span class="dv">2</span><span class="op">&gt;</span>/dev/null</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> /usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="bu">echo</span> /usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">}</span> <span class="kw">|</span> <span class="fu">sudo</span> install <span class="at">-D</span> <span class="at">-m</span> 0644 /dev/stdin /etc/vtium/batch.conf</span></code></pre></div>
+<p>Check: <code>infocmp xterm-vtium</code> finds the terminfo entry the
+package ships.</p>
+<h3 id="b4-install-kmscon-maintained-aetf-fork-fallback">B4. Install
+kmscon (maintained Aetf fork, fallback)</h3>
+<p>tetron-wm needs the maintained kmscon (truecolor + mouse
+passthrough), not the stock kmscon older distros ship. kmscon has
+<strong>no <code>--version</code> flag</strong>; that is normal. Do
+<strong>B4-Debian</strong> <em>or</em> <strong>B4-Ubuntu</strong>, not
+both.</p>
+<h4 id="b4-debian-trixie-apt-from-backports">B4-Debian (trixie): apt
+from backports</h4>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> tee /etc/apt/sources.list.d/trixie-backports.sources <span class="op">&gt;</span>/dev/null <span class="op">&lt;&lt;&#39;EOF&#39;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="st">Types: deb</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="st">URIs: http://deb.debian.org/debian</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="st">Suites: trixie-backports</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="st">Components: main</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="st">Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="op">EOF</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get update</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> <span class="at">-t</span> trixie-backports kmscon libtsm4</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> <span class="at">--no-install-recommends</span> fonts-dejavu-core fonts-terminus</span></code></pre></div>
+<p>The <code>-t trixie-backports</code> pin pulls libtsm4 4.7.1 to
+satisfy kmscon 10. kmscon lands at <code>/usr/bin/kmscon</code>.</p>
+<h4 id="b4-ubuntu--mint-build-from-source">B4-Ubuntu / Mint: build from
+source</h4>
+<p>Build deps + console fonts (refresh the index first; a stale one 404s
+on point-release deps):</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get update</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> <span class="at">--no-install-recommends</span> <span class="dt">\</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  build-essential meson ninja-build pkg-config git ca-certificates <span class="dt">\</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  libdrm-dev libegl-dev libgles-dev libgbm-dev libglib2.0-dev <span class="dt">\</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  libpango1.0-dev libpixman-1-dev libsystemd-dev libudev-dev libxkbcommon-dev <span class="dt">\</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  fonts-dejavu-core fonts-terminus</span></code></pre></div>
+<p>Build libtsm first (kmscon links it), then kmscon:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp <span class="kw">&amp;&amp;</span> <span class="fu">git</span> clone <span class="at">--depth</span> 1 https://github.com/Aetf/libtsm <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> libtsm</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">meson</span> setup build <span class="at">--prefix</span><span class="op">=</span>/usr/local <span class="at">--buildtype</span><span class="op">=</span>release <span class="at">-Dc_args</span><span class="op">=</span>-Wno-error <span class="at">-Dtests</span><span class="op">=</span>false</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="ex">ninja</span> <span class="at">-C</span> build <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> ninja <span class="at">-C</span> build install <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> ldconfig</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /tmp <span class="kw">&amp;&amp;</span> <span class="fu">git</span> clone <span class="at">--depth</span> 1 https://github.com/Aetf/kmscon <span class="kw">&amp;&amp;</span> <span class="bu">cd</span> kmscon</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="va">m</span><span class="op">=</span><span class="va">$(</span><span class="fu">uname</span> <span class="at">-m</span><span class="va">)</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">PKG_CONFIG_PATH</span><span class="op">=</span><span class="st">&quot;/usr/local/lib/pkgconfig:/usr/local/lib/</span><span class="va">$m</span><span class="st">-linux-gnu/pkgconfig&quot;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">LD_LIBRARY_PATH</span><span class="op">=</span><span class="st">&quot;/usr/local/lib:/usr/local/lib/</span><span class="va">$m</span><span class="st">-linux-gnu&quot;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="ex">meson</span> setup build <span class="at">--prefix</span><span class="op">=</span>/usr/local <span class="at">--buildtype</span><span class="op">=</span>release <span class="at">-Dc_args</span><span class="op">=</span>-Wno-error <span class="at">-Dtests</span><span class="op">=</span>false</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="ex">ninja</span> <span class="at">-C</span> build <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> ninja <span class="at">-C</span> build install <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> ldconfig</span></code></pre></div>
+<p><code>-Dc_args=-Wno-error</code> (tagged release builds
+<code>-Werror</code> and newer GCC trips a format-truncation warning)
+and <code>-Dtests=false</code> (test subdir needs libcheck). A source
+build lands kmscon at <code>/usr/local/bin/kmscon</code>; note that path
+for the autologin drop-in below.</p>
+<h3 id="b5-optional-nerd-font-only-for-icon_style--nerd">B5. (Optional)
+Nerd Font, only for icon_style = "nerd"</h3>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> apt-get install <span class="at">-y</span> unzip</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.local/share/fonts</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsSL</span> https://github.com/ryanoasis/nerd-fonts/releases/latest/download/NerdFontsSymbolsOnly.zip <span class="at">-o</span> /tmp/nf.zip</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="fu">unzip</span> <span class="at">-o</span> /tmp/nf.zip <span class="st">&#39;*.ttf&#39;</span> <span class="at">-d</span> ~/.local/share/fonts</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="ex">fc-cache</span> <span class="at">-f</span> ~/.local/share/fonts</span></code></pre></div>
+<hr />
+<h2 id="configure-both-paths">Configure (both paths)</h2>
+<h3 id="smoke-test-the-console-on-a-spare-vt-first">Smoke-test the
+console on a spare VT first</h3>
+<p>VTium, then switch with Ctrl+Alt+F3:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl start vtium@tty3</span></code></pre></div>
+<p>kmscon instead, from a root shell:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> kmscon <span class="at">--vt</span> 3 <span class="at">--xkb-layout</span> us <span class="at">--</span> /bin/login</span></code></pre></div>
+<p>Log in there, run <code>tetron-wm</code>, confirm windows, mouse and
+(VTium) the wallpaper picture. Ctrl+Alt+F1 returns.
+<code>sudo systemctl stop vtium@tty3</code> ends the VTium test.</p>
+<h3 id="first-run">First run</h3>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">tetron-wm</span></span></code></pre></div>
+<p>With no config file it starts an empty desktop with the defaults:
+click the top-left button (or press <code>Ctrl+Space</code> then
+<code>l</code>) and pick <strong>Shell</strong>. Add apps to start
+automatically with <code>[[apps]]</code> in <code>config.toml</code>
+(see <a href="CONFIG.html#app-entries">CONFIG.md</a>).</p>
+<h3 id="wallpaper">Wallpaper</h3>
+<p>The default config shows a built-in wallpaper
+(<code>wallpaper = "default"</code>). To use your own, drop a file in
+the wallpapers folder and put its name in Settings → Appearance →
+Wallpaper file (or in <code>config.toml</code>); a full path works
+too:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.config/tetron-wm/themes</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> /path/to/your-image.jpg ~/.config/tetron-wm/themes/</span></code></pre></div>
+<p>Quick test without editing config:
+<code>TETRON_WM_WALLPAPER=~/pics/foo.png tetron-wm</code>.</p>
+<h3 id="configtoml-knobs-that-matter-on-a-console">config.toml knobs
+that matter on a console</h3>
+<p>In <code>~/.config/tetron-wm/config.toml</code> (or live in Settings
+→ Appearance):</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode toml"><code class="sourceCode toml"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="dt">wallpaper</span> <span class="op">=</span> <span class="st">&quot;your-image.jpg&quot;</span>   <span class="co"># or &quot;default&quot; for the theme&#39;s own picture</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="dt">wallpaper_enabled</span> <span class="op">=</span> <span class="cn">true</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># truecolor = true          # if colors look 256-ish</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="co"># icon_style = &quot;ascii&quot;      # &quot;nerd&quot; needs the font from B5; &quot;emoji&quot; also works</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="co"># desktop_scrim = &quot;on&quot;      # backing behind icon labels over a wallpaper (off by default); or &quot;#rrggbb[aa]&quot;</span></span></code></pre></div>
+<hr />
+<h2 id="persist-on-tty3-both-paths">Persist on tty3 (both paths)</h2>
+<p>Goal: boot, land on tty3 running tetron-wm, with tty1 left alone as
+the plain login. The chain is:</p>
+<pre><code>systemd → vtium@tty3 (or kmsconvt@tty3) → agetty (--autologin erik, optional) → login shell → exec tetron-wm</code></pre>
+<p>Why tty3: tty1 is the kernel console, where boot messages and
+emergency shells appear and where gdm and sddm put their login screen;
+gdm's first desktop session takes tty2; lightdm uses tty7 and logind
+keeps tty6. Nothing else uses tty3, and tty1 stays a plain login you can
+always fall back to (Ctrl+Alt+F1), so a mistake never locks you out.
+TetronOS and <code>install-tetron-wm-suite.sh --console</code> set up
+the same layout.</p>
+<h3 id="1-run-the-console-on-tty3">1. Run the console on tty3</h3>
+<p>VTium:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl disable getty@tty3 kmsconvt@tty3 <span class="dv">2</span><span class="op">&gt;</span>/dev/null</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl enable <span class="at">--now</span> vtium@tty3</span></code></pre></div>
+<p>kmscon instead:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl enable <span class="at">--now</span> kmsconvt@tty3</span></code></pre></div>
+<blockquote>
+<p>With a display manager (lightdm, gdm, sddm) enabled, first check that
+the VTium unit does not wait on it:
+<code>systemctl cat vtium@.service | grep '^Before=.*display-manager'</code>.
+If that prints a line, this VTium build hangs the boot at the splash
+screen when enabled at boot. Update vtium (the tetronos apt package is
+fixed), or run <code>install-tetron-wm-suite.sh --repair</code>.</p>
+</blockquote>
+<h3 id="1b-more-users-on-tty4-and-tty5-vtium-only">1b. More users on
+tty4 and tty5 (VTium only)</h3>
+<p>Each user gets their own login and tetron-wm at the same time. Link
+the per-VT instances only; a link for the template
+<code>autovt@.service</code> would put VTium on tty1 as well and take
+the rescue login:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="va">f</span><span class="op">=</span><span class="va">$(</span><span class="ex">systemctl</span> show <span class="at">-P</span> FragmentPath vtium@tty3<span class="va">)</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> t <span class="kw">in</span> 4 5<span class="kw">;</span> <span class="cf">do</span> <span class="fu">sudo</span> ln <span class="at">-s</span> <span class="st">&quot;</span><span class="va">$f</span><span class="st">&quot;</span> /etc/systemd/system/autovt@tty<span class="va">$t</span>.service<span class="kw">;</span> <span class="cf">done</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl daemon-reload</span></code></pre></div>
+<h3 id="2-autologin-optional">2. Autologin (optional)</h3>
+<p>A login prompt is the safe default. To log in without a password
+(anyone at the keyboard then gets the account), with tetron-wm 0.15.38
+or later:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> tetron-wm console autologin on erik     <span class="co"># off to ask for the password again; status shows it</span></span></code></pre></div>
+<p>It writes
+<code>/etc/systemd/system/vtium@tty3.service.d/autologin.conf</code> and
+the same for <code>kmsconvt@tty3</code>, takes effect at the next login
+prompt and never ends a running session. By hand, the drop-in is as
+follows (the blank <code>ExecStart=</code> clears the default
+first).</p>
+<p>VTium:</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[Service]</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="dt">ExecStart</span><span class="ot">=</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="dt">ExecStart</span><span class="ot">=</span><span class="st">/usr/bin/vtium --vt=%I --no-switchvt --login -- /sbin/agetty --autologin erik --noclear - xterm-vtium</span></span></code></pre></div>
+<p>kmscon (use <code>/usr/local/bin/kmscon</code> for a source
+build):</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[Service]</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="dt">ExecStart</span><span class="ot">=</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="dt">ExecStart</span><span class="ot">=</span><span class="st">/usr/bin/kmscon &quot;--vt=%I&quot; --seats=seat0 --no-switchvt --login -- /sbin/agetty --autologin erik --noclear - xterm-256color</span></span></code></pre></div>
+<blockquote>
+<p>The last argument is the login <code>TERM</code>. Set it to the
+literal <code>xterm-vtium</code> (VTium) or <code>xterm-256color</code>
+(kmscon), <strong>not</strong> <code>$TERM</code>: inside a systemd unit
+<code>$TERM</code> expands to the console value <code>linux</code>,
+which makes tetron-wm think it is on a kernel VT: no truecolor, no
+pictures, mouse falls back to gpm, and the rendering looks coarse. (With
+VTium or kmscon driving the mouse, a running <code>gpm</code> is
+redundant: <code>sudo systemctl disable --now gpm</code>.)</p>
+</blockquote>
+<h3 id="3-launch-tetron-wm-from-the-login-shell-on-the-console-only">3.
+Launch tetron-wm from the login shell (on the console only)</h3>
+<p>Append to <code>~/.zprofile</code> (bash:
+<code>~/.bash_profile</code>):</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Launch tetron-wm on the tetron console (kmscon or vtium on any VT, or raw tty3).</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="bu">[</span> <span class="ot">-z</span> <span class="st">&quot;</span><span class="va">$TETRON_WM_ACTIVE</span><span class="st">&quot;</span> <span class="bu">]</span> <span class="kw">&amp;&amp;</span> <span class="bu">[</span> <span class="ot">-z</span> <span class="st">&quot;</span><span class="va">$SSH_CONNECTION</span><span class="st">&quot;</span> <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a>  <span class="va">_tw</span><span class="op">=</span>0</span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a>  <span class="bu">[</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">tty</span><span class="va">)</span><span class="st">&quot;</span> <span class="ot">=</span> <span class="st">&quot;/dev/tty3&quot;</span> <span class="bu">]</span> <span class="kw">&amp;&amp;</span> <span class="va">_tw</span><span class="op">=</span>1</span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a>  <span class="va">_p</span><span class="op">=</span><span class="va">$PPID</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>  <span class="cf">while</span> <span class="bu">[</span> <span class="st">&quot;</span><span class="va">$_tw</span><span class="st">&quot;</span> <span class="ot">=</span> 0 <span class="bu">]</span> <span class="kw">&amp;&amp;</span> <span class="bu">[</span> <span class="st">&quot;</span><span class="va">${_p</span><span class="op">:-</span>0<span class="va">}</span><span class="st">&quot;</span> <span class="ot">-gt</span> 1 <span class="bu">]</span><span class="kw">;</span> <span class="cf">do</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">cat</span> /proc/<span class="va">$_p</span>/comm <span class="dv">2</span><span class="op">&gt;</span>/dev/null<span class="va">)</span><span class="st">&quot;</span> <span class="kw">in</span> <span class="ss">kmscon</span><span class="kw">|</span><span class="ss">vtium</span><span class="pp">*</span><span class="kw">)</span> <span class="va">_tw</span><span class="op">=</span>1 <span class="cf">;;</span> <span class="cf">esac</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    <span class="va">_p</span><span class="op">=</span><span class="va">$(</span><span class="fu">awk</span> <span class="st">&#39;/^PPid:/{print $2}&#39;</span> /proc/<span class="va">$_p</span>/status <span class="dv">2</span><span class="op">&gt;</span>/dev/null<span class="va">)</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>  <span class="cf">done</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> <span class="bu">[</span> <span class="st">&quot;</span><span class="va">$_tw</span><span class="st">&quot;</span> <span class="ot">=</span> 1 <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">export</span> <span class="va">TETRON_WM_ACTIVE</span><span class="op">=</span>1</span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">export</span> <span class="va">PATH</span><span class="op">=</span><span class="st">&quot;/usr/local/bin:</span><span class="va">$PATH</span><span class="st">&quot;</span></span>
+<span id="cb27-13"><a href="#cb27-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">exec</span> /usr/local/bin/tetron-wm</span>
+<span id="cb27-14"><a href="#cb27-14" aria-hidden="true" tabindex="-1"></a>  <span class="cf">fi</span></span>
+<span id="cb27-15"><a href="#cb27-15" aria-hidden="true" tabindex="-1"></a>  <span class="bu">unset</span> <span class="va">_tw</span> <span class="va">_p</span></span>
+<span id="cb27-16"><a href="#cb27-16" aria-hidden="true" tabindex="-1"></a><span class="cf">fi</span></span></code></pre></div>
+<blockquote>
+<p>Do <strong>not</strong> gate only on
+<code>[ "$(tty)" = "/dev/tty3" ]</code>: VTium and kmscon run the login
+shell on a pseudo-terminal (<code>/dev/pts/N</code>), so that test is
+false under them and the desktop never starts (you land at a shell
+prompt). The block above instead detects the console by walking the
+process tree up to <code>vtium</code> or <code>kmscon</code> (on any VT,
+so F4 and F5 too), still accepts a raw tty3, and excludes SSH logins.
+The plain login on tty1 never starts tetron-wm.</p>
+</blockquote>
+<p><code>exec</code> hands the session to tetron-wm; quitting ends the
+session and the console shows the login again. Drop <code>exec</code> to
+land on a shell when you quit.</p>
+<h3 id="4-show-tty3-at-boot">4. Show tty3 at boot</h3>
+<p>The screen shows tty1 at boot. Without a desktop login (display
+manager), this unit switches to tty3 once the console is up; with one
+enabled it does nothing, and the desktop login shows
+(<code>sudo tetron-wm console boot console</code> shows tty3 anyway,
+<code>desktop</code> turns that back).
+<code>/etc/systemd/system/tetron-console-switch-to-tty3.service</code>:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[Unit]</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="dt">Description</span><span class="ot">=</span><span class="st">Show the tetron console (tty3) at boot</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="dt">After</span><span class="ot">=</span><span class="st">vtium@tty3.service kmsconvt@tty3.service systemd-logind.service</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a><span class="dt">Wants</span><span class="ot">=</span><span class="st">systemd-logind.service</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a><span class="dt">ConditionPathExists</span><span class="ot">=</span><span class="st">!/etc/systemd/system/display-manager.service</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="kw">[Service]</span></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a><span class="dt">Type</span><span class="ot">=</span><span class="st">oneshot</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a><span class="dt">ExecStart</span><span class="ot">=</span><span class="st">/usr/bin/busctl call org.freedesktop.login1 /org/freedesktop/login1/seat/seat0 org.freedesktop.login1.Seat SwitchTo u 3</span></span>
+<span id="cb28-10"><a href="#cb28-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-11"><a href="#cb28-11" aria-hidden="true" tabindex="-1"></a><span class="kw">[Install]</span></span>
+<span id="cb28-12"><a href="#cb28-12" aria-hidden="true" tabindex="-1"></a><span class="dt">WantedBy</span><span class="ot">=</span><span class="st">multi-user.target</span></span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl daemon-reload <span class="kw">&amp;&amp;</span> <span class="fu">sudo</span> systemctl enable tetron-console-switch-to-tty3.service</span></code></pre></div>
+<p>Reboot, and tty3 comes up with the login (or the desktop, with
+autologin) and your wallpaper.</p>
+<hr />
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Check a VTium install</td>
+<td><code>./install-vtium.sh --check</code>: config, DejaVu in
+<code>batch.conf</code>, terminfo <code>xterm-vtium</code>, running
+units, boot hang.</td>
+</tr>
+<tr class="even">
+<td>Boot hangs at the splash screen (VTium next to a display
+manager)</td>
+<td>The VTium unit orders <code>Before=display-manager.service</code>.
+From tty1 or SSH: <code>install-tetron-wm-suite.sh --repair</code>, or
+update vtium from the tetronos apt repo.</td>
+</tr>
+<tr class="odd">
+<td>VTium refuses the font</td>
+<td>DejaVu is not in <code>/etc/vtium/batch.conf</code> (see B3).</td>
+</tr>
+<tr class="even">
+<td>tty3 shows kmscon, not VTium</td>
+<td>VTium failed there and the fallback started kmscon.
+<code>journalctl -u vtium@tty3 -b</code>.</td>
+</tr>
+<tr class="odd">
+<td>Solid-color desktop, no wallpaper (kmscon or raw VT)</td>
+<td>chafa missing (B2). Under VTium the picture needs no chafa.</td>
+</tr>
+<tr class="even">
+<td>On tty3: no truecolor + no/laggy mouse, debug log shows
+<code>term=linux</code></td>
+<td>The autologin <code>TERM</code> is wrong. Set the drop-in's last
+agetty arg to <code>xterm-vtium</code> (VTium) or
+<code>xterm-256color</code> (kmscon), not <code>$TERM</code> (see step
+2). Confirm with
+<code>grep 'caps:' ~/.local/state/tetron-wm/debug.log</code> → want
+<code>truecolor=true</code>.</td>
+</tr>
+<tr class="odd">
+<td>Colors look 256-ish</td>
+<td><code>truecolor = true</code> in config.toml (and check
+<code>TERM</code> per the row above).</td>
+</tr>
+<tr class="even">
+<td>No mouse on a raw VT (no VTium or kmscon)</td>
+<td><code>sudo apt-get install -y gpm &amp;&amp; sudo systemctl enable --now gpm</code>.
+Not needed under VTium or kmscon (disable it there:
+<code>sudo systemctl disable --now gpm</code>).</td>
+</tr>
+<tr class="odd">
+<td>Boxes/tofu with <code>icon_style = "nerd"</code></td>
+<td>redo B5 / <code>fc-cache -f</code>, or use <code>ascii</code>.</td>
+</tr>
+<tr class="even">
+<td>Wallpaper glyph tofu on kmscon</td>
+<td>console font lacks the sextant glyphs chafa uses: font coverage, not
+a bug; the DejaVu/Terminus fonts help.</td>
+</tr>
+<tr class="odd">
+<td>tty3 login broken</td>
+<td>Ctrl+Alt+F1 (the plain login) or SSH:
+<code>sudo systemctl disable --now vtium@tty3</code> (or
+<code>kmsconvt@tty3</code>); logind gives tty3 a plain getty again. Or
+<code>install-tetron-wm-suite.sh --uninstall</code>.</td>
+</tr>
+<tr class="even">
+<td>Desktop appears on tty3 but with no truecolor/mouse (debug log
+<code>term=linux</code>)</td>
+<td>The console crashed and systemd fell back to a plain getty. Check
+<code>journalctl -u vtium@tty3 -b</code> or
+<code>journalctl -u kmsconvt@tty3 -b</code>. For kmscon, a
+<code>mod-*.so: undefined symbol</code> + <code>SEGV</code> means a
+<strong>stale kmscon module</strong> from an older build:
+<code>sudo rm -f /usr/local/lib/*/kmscon/mod-*.so</code> then re-run
+<code>install-kmscon.sh --source</code> (it now wipes old modules before
+reinstalling).</td>
+</tr>
+<tr class="odd">
+<td>Debug the desktop</td>
+<td><code>~/.local/state/tetron-wm/debug.log</code>, or the in-app Logs
+viewer.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="references">References</h2>
+<ul>
+<li>Illustrated walkthrough (the "why"): <a
+href="tetron-wm_bare_console_guide.html"><code>tetron-wm_bare_console_guide.html</code></a></li>
+<li>Installers: <code>install.sh</code>, <code>install-vtium.sh</code>,
+<code>install-kmscon.sh</code>, <code>install-tetron-wm-suite.sh</code>
+(this repo)</li>
+<li>Config: <a href="CONFIG.html"><code>CONFIG.md</code></a> (reference
+and recipes), <a
+href="https://github.com/tetronos/tetron-wm/blob/main/config.example.toml"><code>config.example.toml</code></a></li>
+<li>VTium: <a
+href="https://github.com/vtium/vtium">https://github.com/vtium/vtium</a>
+, build from source: <a
+href="https://github.com/vtium/vtium/blob/main/docs/install.md">https://github.com/vtium/vtium/blob/main/docs/install.md</a></li>
+<li>Maintained kmscon fork: <a
+href="https://github.com/Aetf/kmscon">https://github.com/Aetf/kmscon</a>
+, <a
+href="https://github.com/Aetf/libtsm">https://github.com/Aetf/libtsm</a></li>
+<li>Nerd Fonts: <a
+href="https://github.com/ryanoasis/nerd-fonts">https://github.com/ryanoasis/nerd-fonts</a>
+· chafa: <a
+href="https://hpjansson.org/chafa/">https://hpjansson.org/chafa/</a></li>
+</ul>
+</body>
+</html>

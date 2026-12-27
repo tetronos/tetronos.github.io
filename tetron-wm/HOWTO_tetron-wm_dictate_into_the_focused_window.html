@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to dictate into the focused window · tetron-wm</title>
+<link rel="icon" href="images/icon.svg">
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#58a6ff; } }
+body { margin:0 auto; max-width:60rem; padding:1.5rem 1rem 4rem; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,sans-serif; }
+nav { color:var(--muted); margin-bottom:1.5rem; } a { color:var(--link); }
+h1,h2 { border-bottom:1px solid var(--line); padding-bottom:.3rem; line-height:1.25; }
+code,pre { font-family:ui-monospace,monospace; font-size:.88em; background:var(--code); border-radius:4px; }
+code { padding:.15em .35em; overflow-wrap:anywhere; } pre { padding:.8rem 1rem; overflow-x:auto; } pre code { padding:0; font-size:1em; overflow-wrap:normal; }
+table { border-collapse:collapse; display:block; overflow-x:auto; } th,td { border:1px solid var(--line); padding:.35rem .7rem; text-align:left; vertical-align:top; }
+img { max-width:100%; }
+</style>
+</head>
+<body>
+<nav><a href="https://tetronos.github.io/">tetronos</a> / <a href="index.html">tetron-wm</a></nav>
+<h1 id="how-to-dictate-into-the-focused-window">How to dictate into the
+focused window</h1>
+<p>Dictation is an optional addon. tetron-wm contains no speech code, no
+model and no audio library. It starts <a
+href="https://github.com/tetronos/tetron-stt">tetron-stt</a>
+(<code>tetron-stt serve</code>) as a provider, shows what it hears, and
+types the finished text into the focused window, so it works with any
+program in a tetron-wm window: a shell, an editor, claude, opencode, pi.
+Without tetron-stt installed the leader keys only show a message saying
+it is needed. To switch dictation off completely, even with tetron-stt
+installed, use <strong>Settings → Dictation → Dictation</strong>.</p>
+<h2 id="what-you-need">What you need</h2>
+<p>tetron-stt installed (from the Store), and its speech models, about
+0.9 GB, downloaded once with <strong>Settings → Dictation → Download
+models</strong> (or <code>tetron-stt models download</code>). Models are
+never downloaded automatically. A microphone on the computer where the
+tetron-wm client runs: the client starts the provider, so a local
+session uses the local microphone.</p>
+<h2 id="use">Use</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Action</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Start or stop listening</td>
+<td>leader then <code>d</code>, or click <code>MIC</code> in the
+menubar</td>
+</tr>
+<tr class="even">
+<td>Switch mode</td>
+<td>leader then <code>D</code></td>
+</tr>
+</tbody>
+</table>
+<p>The menubar shows <code>MIC</code> when idle, <code>MIC ...</code>
+while the models load (the first start takes a few seconds), and
+<code>MIC ON live</code> (or <code>MIC ON final</code>) while listening.
+The live text appears on the bottom line of the screen as you speak.
+When you pause, the text is committed: it is typed into the focused
+window, the same way as a paste, so it can not execute anything by
+itself. If the sentence ends with the enter word (default
+<code>make it so</code>), Enter is pressed after the text.</p>
+<p>Modes: <code>segment</code> (default) shows live text and commits it
+after each pause. <code>final</code> listens until you stop, then does
+one more accurate pass over the whole recording.</p>
+<h2 id="settings">Settings</h2>
+<p>In <code>config.toml</code>, <code>--help</code>, or <strong>Settings
+→ Dictation</strong>. <code>dictation_enabled</code>: dictation on or
+off; off hides <code>MIC</code> in the menubar, stops the provider (the
+microphone is released) and makes the leader keys say it is off.
+<code>dictation_command</code>: the provider program, empty uses
+<code>tetron-stt</code>. <code>dictation_mode</code>:
+<code>segment</code> or <code>final</code>.
+<code>dictation_pause</code>: seconds of silence that end a segment
+(1.2). <code>dictation_enter_word</code>: the spoken phrase that presses
+Enter, empty disables it. <code>dictation_threads</code>: CPU threads, 0
+lets the provider choose. Changes apply the next time the provider
+starts: detach and attach, or <code>tetron-wm reload</code>. The keys
+are the <code>dictate</code> and <code>dictate_mode</code> actions in
+<code>[keys]</code>.</p>
+<h2 id="over-ssh">Over ssh</h2>
+<p>A window running <code>ssh host</code> inside a local tetron-wm
+works: the text is typed into the ssh window and goes through to the
+remote side. A remote tetron-wm itself (after switching system, or
+<code>ssh host</code> then <code>tetron-wm</code>) has no access to the
+microphone of the computer you sit at, and is not supported yet.</p>
+<h2 id="the-provider-protocol">The provider protocol</h2>
+<p>For other speech engines: the program is started as
+<code>PROGRAM serve [--mode M] [--pause S] [--enter-word W] [--threads N]</code>
+and talks JSON lines. tetron-wm sends <code>{"cmd":"toggle"}</code>,
+<code>{"cmd":"mode"}</code>, <code>{"cmd":"mode","mode":"final"}</code>,
+<code>{"cmd":"start"}</code>, <code>{"cmd":"stop"}</code> and
+<code>{"cmd":"quit"}</code>; EOF on stdin quits it. The provider sends
+<code>{"state":"idle|loading|listening|finishing","mode":"segment"}</code>,
+<code>{"partial":"text so far"}</code>,
+<code>{"commit":"text","enter":false}</code>,
+<code>{"error":"..."}</code> and <code>{"info":"..."}</code>. Unknown
+messages and fields are ignored.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><code>dictation needs tetron-stt</code>: install it from the Store.
+An error on the bottom line (no microphone, models missing): it comes
+from the provider, run <code>tetron-stt doctor</code> in a terminal.
+Nothing is typed: the window must be focused, and the app must accept
+pasted text. See also tetron-stt's own README.</p>
+<h2 id="see-also">See also</h2>
+<p><code>docs/KEYS_tetron-wm_leader_key_table.md</code> (<code>d</code>
+and <code>D</code>), <code>docs/CONFIG.md</code> (the
+<code>dictation_*</code> keys).</p>
+</body>
+</html>
