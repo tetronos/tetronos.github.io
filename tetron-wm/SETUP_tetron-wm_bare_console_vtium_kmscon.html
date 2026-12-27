@@ -57,34 +57,34 @@ F6.</p>
 <p><strong>Required:</strong> tetron-wm and a console program:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th></th>
 <th>VTium (default)</th>
 <th>kmscon (fallback)</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Truecolor, mouse</td>
 <td>yes</td>
 <td>yes (the maintained Aetf fork)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Real pictures (Kitty graphics, sixel)</td>
 <td>yes: wallpaper, image viewer and app pictures as images</td>
 <td>no: pictures drawn as cells by chafa</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>More users on F4, F5</td>
 <td>yes</td>
 <td>no</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Login <code>TERM</code></td>
 <td><code>xterm-vtium</code></td>
 <td><code>xterm-256color</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Where</td>
 <td>Debian 13+, Ubuntu 24.04+ amd64, Arch (AUR)</td>
 <td>Debian trixie-backports, else built from source</td>
@@ -455,39 +455,39 @@ autologin) and your wallpaper.</p>
 <h2 id="troubleshooting">Troubleshooting</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Symptom</th>
 <th>Fix</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Check a VTium install</td>
 <td><code>./install-vtium.sh --check</code>: config, DejaVu in
 <code>batch.conf</code>, terminfo <code>xterm-vtium</code>, running
 units, boot hang.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Boot hangs at the splash screen (VTium next to a display
 manager)</td>
 <td>The VTium unit orders <code>Before=display-manager.service</code>.
 From tty1 or SSH: <code>install-tetron-wm-suite.sh --repair</code>, or
 update vtium from the tetronos apt repo.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>VTium refuses the font</td>
 <td>DejaVu is not in <code>/etc/vtium/batch.conf</code> (see B3).</td>
 </tr>
-<tr class="even">
+<tr>
 <td>tty3 shows kmscon, not VTium</td>
 <td>VTium failed there and the fallback started kmscon.
 <code>journalctl -u vtium@tty3 -b</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Solid-color desktop, no wallpaper (kmscon or raw VT)</td>
 <td>chafa missing (B2). Under VTium the picture needs no chafa.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>On tty3: no truecolor + no/laggy mouse, debug log shows
 <code>term=linux</code></td>
 <td>The autologin <code>TERM</code> is wrong. Set the drop-in's last
@@ -497,34 +497,34 @@ agetty arg to <code>xterm-vtium</code> (VTium) or
 <code>grep 'caps:' ~/.local/state/tetron-wm/debug.log</code> → want
 <code>truecolor=true</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Colors look 256-ish</td>
 <td><code>truecolor = true</code> in config.toml (and check
 <code>TERM</code> per the row above).</td>
 </tr>
-<tr class="even">
+<tr>
 <td>No mouse on a raw VT (no VTium or kmscon)</td>
 <td><code>sudo apt-get install -y gpm &amp;&amp; sudo systemctl enable --now gpm</code>.
 Not needed under VTium or kmscon (disable it there:
 <code>sudo systemctl disable --now gpm</code>).</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Boxes/tofu with <code>icon_style = "nerd"</code></td>
 <td>redo B5 / <code>fc-cache -f</code>, or use <code>ascii</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Wallpaper glyph tofu on kmscon</td>
 <td>console font lacks the sextant glyphs chafa uses: font coverage, not
 a bug; the DejaVu/Terminus fonts help.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>tty3 login broken</td>
 <td>Ctrl+Alt+F1 (the plain login) or SSH:
 <code>sudo systemctl disable --now vtium@tty3</code> (or
 <code>kmsconvt@tty3</code>); logind gives tty3 a plain getty again. Or
 <code>install-tetron-wm-suite.sh --uninstall</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Desktop appears on tty3 but with no truecolor/mouse (debug log
 <code>term=linux</code>)</td>
 <td>The console crashed and systemd fell back to a plain getty. Check
@@ -536,7 +536,7 @@ a bug; the DejaVu/Terminus fonts help.</td>
 <code>install-kmscon.sh --source</code> (it now wipes old modules before
 reinstalling).</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Debug the desktop</td>
 <td><code>~/.local/state/tetron-wm/debug.log</code>, or the in-app Logs
 viewer.</td>

@@ -39,19 +39,19 @@ is safe; it only adds what is missing.</p>
 <h2 id="collections">Collections</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Collection</th>
 <th>What you get</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>minimal</td>
 <td>tetron-wm only. Everything works that needs no other program;
 features that need one (image wallpaper, video, PDF pages, sound
 controls, ...) stay off until that program is installed.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>essentials (default)</td>
 <td>tetron-wm plus the tools its features use: tetron-ladybird (Debian
 and Ubuntu amd64, from the <a
@@ -66,7 +66,7 @@ qalc, bc, earlyoom, systemd-timesyncd, nano, wget, lynx, tmux, mosh,
 dig, traceroute, whois, netcat, timg, git, jq, ripgrep, fd, fzf, man,
 tldr and pulsemixer.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>recommended</td>
 <td>essentials plus a curated pick in every category: disks and backup
 (ncdu, duf, smartmontools, nvme-cli, testdisk, ddrescue, unar, rclone,
@@ -84,7 +84,7 @@ pyradio, llm (with its Ollama plugin), yt-dlp (with deno, the JS runtime
 it needs for YouTube, inside its own environment) and freebuff, which no
 distribution packages (croft and freebuff on Linux only).</td>
 </tr>
-<tr class="even">
+<tr>
 <td>extras</td>
 <td>recommended plus the extra apps added over time (none yet).</td>
 </tr>
@@ -134,34 +134,34 @@ href="https://github.com/tetronos/tetron-wm/releases">releases page</a>,
 for Debian 12 and later and Ubuntu 22.04 and later:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Package</th>
 <th>What it installs</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>tetron-wm_&lt;version&gt;_amd64.deb</code> (or
 <code>_arm64</code>)</td>
 <td>tetron-wm, <code>tetron-wm-startpage</code>,
 <code>tetron-aimode</code> and the docs. Adds no other package.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>tetron-wm-desktop_&lt;version&gt;_all.deb</code></td>
 <td>tetron-appstore (a Depends, from the tetronos apt repo) and the
 tools tetron-wm's features use (the tetron-wm-tools collection) as
 Recommends (apt installs Recommends by default; each can be removed
 later), and the two systemd units (not enabled).</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>tetron-wm-essentials_&lt;version&gt;_all.deb</code></td>
 <td>the essentials collection: recommends the essential apps.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>tetron-wm-recommended_&lt;version&gt;_all.deb</code></td>
 <td>the recommended collection.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>tetron-wm-extras_&lt;version&gt;_all.deb</code></td>
 <td>the extras collection.</td>
 </tr>
@@ -225,30 +225,30 @@ on a desktop and over SSH, and login at the text console of a machine
 without a desktop:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Setup</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>terminal</td>
 <td>tetron-wm runs in a terminal: a window on a desktop, or over SSH to
 a machine with no display. No console changes.
 <code>--profile gui</code> is the older name and still works.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>console</td>
 <td>Installs kmscon (a console with truecolor and mouse) on a text
 console with a normal login prompt; you start <code>tetron-wm</code>
 yourself.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>login</td>
 <td>The same, and tetron-wm starts after you log in on that
 console.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>appliance</td>
 <td>The console and tetron-wm after the login on tty3. Only with
 <code>--appliance</code> (or <code>--profile appliance</code>); add
@@ -278,7 +278,7 @@ earlier run left that way; run it from recovery mode or over SSH.</p>
 <h2 id="everything-together">Everything together</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Method</th>
 <th>minimal</th>
 <th>essentials</th>
@@ -288,7 +288,7 @@ earlier run left that way; run it from recovery mode or over SSH.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>suite installer, Debian and Ubuntu</td>
 <td>yes</td>
 <td>yes (<code>tetron-wm-desktop</code> and
@@ -298,7 +298,7 @@ earlier run left that way; run it from recovery mode or over SSH.</p>
 <td>all</td>
 <td>Settings &gt; Updates (through apt)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>suite installer, Fedora, Arch</td>
 <td>yes</td>
 <td>yes (dnf, pacman)</td>
@@ -306,7 +306,7 @@ earlier run left that way; run it from recovery mode or over SSH.</p>
 <td>none yet (the kmscon installer supports Debian and Ubuntu only)</td>
 <td>Settings &gt; Updates</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>suite installer, macOS</td>
 <td>yes</td>
 <td>yes (Homebrew)</td>
@@ -314,7 +314,7 @@ earlier run left that way; run it from recovery mode or over SSH.</p>
 <td>none (no text console)</td>
 <td>Settings &gt; Updates</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>install.sh</code> alone</td>
 <td>yes</td>
 <td>add later with the suite installer or Settings</td>
@@ -322,7 +322,7 @@ earlier run left that way; run it from recovery mode or over SSH.</p>
 <td>none</td>
 <td>Settings &gt; Updates</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>.deb</code> by hand</td>
 <td><code>tetron-wm</code></td>
 <td>add <code>tetron-wm-desktop</code> and
@@ -384,18 +384,18 @@ package.</p>
 <h2 id="removing">Removing</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Installed with</th>
 <th>Remove with</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>the <code>.deb</code> packages</td>
 <td><code>sudo apt remove tetron-wm-extras tetron-wm-desktop tetron-wm</code>,
 then <code>sudo apt autoremove</code> for the apps</td>
 </tr>
-<tr class="even">
+<tr>
 <td>the suite installer or <code>install.sh</code></td>
 <td><code>install-tetron-wm-suite.sh --uninstall --purge</code>: console
 changes, then tetron-wm (through apt when it is the package, with its

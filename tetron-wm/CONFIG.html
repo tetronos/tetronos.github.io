@@ -49,7 +49,7 @@ values that came from the system file.</p>
 does.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Key</th>
 <th>Type</th>
 <th>Default</th>
@@ -57,26 +57,26 @@ does.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>snapping_enabled</code></td>
 <td>bool</td>
 <td><code>false</code></td>
 <td>Drag a window to a screen edge to snap it there.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>snap_threshold</code></td>
 <td>int</td>
 <td><code>3</code></td>
 <td>Cells from the edge that trigger a snap (1–10); only applies when
 snapping is on.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>window_shadows</code></td>
 <td>bool</td>
 <td><code>false</code></td>
 <td>Draw drop shadows behind windows (file only; not in Settings).</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>natural_scroll</code></td>
 <td>bool</td>
 <td><code>true</code></td>
@@ -84,13 +84,13 @@ snapping is on.</td>
 <code>false</code> for traditional. Does not affect
 Shift+PageUp/PageDown.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>launch_maximized</code></td>
 <td>bool</td>
 <td><code>false</code></td>
 <td>Open new app windows maximized (filling the work area).</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>store_app</code></td>
 <td>string</td>
 <td><code>"tetron-appstore"</code></td>
@@ -98,7 +98,7 @@ Shift+PageUp/PageDown.</td>
 and the app menu open in tetron-wm windows. <code>""</code> means
 tetron-appstore; when it is missing, opening the Store installs it.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>fullscreen</code></td>
 <td>bool</td>
 <td><code>true</code></td>
@@ -113,32 +113,32 @@ the optional tetron-wm-fullscreen package ships, on tty9; an older
 <code>tetron-wm-fullscreen.service</code> written by the suite installer
 is used where it exists).</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>auto_tile</code></td>
 <td>bool</td>
 <td><code>false</code></td>
 <td>Auto-arrange all windows into the tiling grid as they open and
 close.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>grid_rows</code></td>
 <td>int</td>
 <td><code>2</code></td>
 <td>Tiling grid rows (1–6).</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>grid_cols</code></td>
 <td>int</td>
 <td><code>2</code></td>
 <td>Tiling grid columns (1–6).</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>tile_gap</code></td>
 <td>int</td>
 <td><code>0</code></td>
 <td>Cells of gutter between tiled windows.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>theme</code></td>
 <td>string</td>
 <td><code>"midnight"</code></td>
@@ -151,7 +151,7 @@ there). An unknown name shows midnight and a note in Settings. A file
 with a built-in's name overrides it. (<code>light</code> is a deprecated
 alias for <code>pastoral</code>.)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>theme_dir</code></td>
 <td>string</td>
 <td><code>&lt;config&gt;/themes</code></td>
@@ -183,7 +183,7 @@ one with <code>tetron-wm theme --dump &lt;name&gt;</code>; list all
 names with <code>tetron-wm theme --list</code>. Low-contrast themes are
 warned about in the debug log, never rejected.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>icon_style</code></td>
 <td>string</td>
 <td><code>"auto"</code></td>
@@ -194,7 +194,7 @@ everywhere), <code>unicode</code> (DejaVu Sans Mono symbols, kmscon and
 GUI terminals), <code>nerd</code> (Nerd Font glyphs, needs one installed
 — tetron-os ships it), or <code>emoji</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>launcher_cli</code></td>
 <td>string</td>
 <td><code>"search"</code></td>
@@ -206,7 +206,7 @@ them, after the other apps. <code>"menu"</code>: in the menu too.
 either way, and your own <code>[[launcher]]</code> entries always show.
 Settings &gt; Launcher &gt; CLI tools.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>launcher_label</code></td>
 <td>string</td>
 <td><code>"tetron"</code></td>
@@ -214,7 +214,7 @@ Settings &gt; Launcher &gt; CLI tools.</td>
 (shorter ones are centred, so the bar never shifts), or
 <code>@session</code> to show the session name in a named session.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>terminal_bg</code></td>
 <td>string</td>
 <td>unset (follow theme)</td>
@@ -225,7 +225,7 @@ app-server restart) when the app server supports it (protocol v4+).
 Settings → Terminal edits it with presets, hex entry and a Preview /
 Save / Revert flow.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>terminal_fg</code></td>
 <td>string</td>
 <td>unset (follow theme)</td>
@@ -233,7 +233,7 @@ Save / Revert flow.</td>
 or a named color. Unset follows the theme's <code>text</code>. Same live
 apply and Settings section as <code>terminal_bg</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>scrollback</code></td>
 <td>int</td>
 <td><code>10000</code></td>
@@ -242,7 +242,7 @@ main memory cost of a busy window; lower it on small machines. Read when
 a window opens, so a change applies to new windows without restarting
 the app server.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>scrollback_total_mb</code></td>
 <td>integer</td>
 <td><code>0</code></td>
@@ -258,7 +258,7 @@ VM set it with <code>scrollback</code> (for example
 <code>scrollback = 2000</code> and
 <code>scrollback_total_mb = 48</code>).</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>drag_fps</code></td>
 <td>integer</td>
 <td><code>0</code></td>
@@ -269,7 +269,7 @@ of the screen on every frame; on a slow console a value such as
 Also in Settings &gt; Windows ("Drag frame limit"), where it applies at
 once; after a hand edit run <code>tetron-wm reload</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>truecolor</code></td>
 <td>bool</td>
 <td>auto-detect</td>
@@ -280,7 +280,7 @@ with <code>TERM=xterm-256color</code>), else subtle themes quantize to
 the 256-color cube (nord → teal/navy).
 <code>TETRON_WM_TRUECOLOR=1/0</code> env overrides this.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>wallpaper</code></td>
 <td>string</td>
 <td><code>"default"</code></td>
@@ -311,7 +311,7 @@ For a plain desktop on purpose use <code>wallpaper = "none"</code> or
 writes <code>default</code> back.
 <code>TETRON_WM_WALLPAPER=&lt;value&gt;</code> env overrides this.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>wallpaper_enabled</code></td>
 <td>bool</td>
 <td><code>true</code></td>
@@ -319,7 +319,7 @@ writes <code>default</code> back.
 desktop is solid even if <code>wallpaper</code> names an image.
 (Settings → Appearance toggles this.)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>wallpaper_max_px</code></td>
 <td>integer</td>
 <td><code>1920</code></td>
@@ -332,7 +332,7 @@ finished picture is cached in
 attach or a resize to a size seen before does no decoding. Has no effect
 on the cell (chafa) wallpaper.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>catalog_auto_update</code></td>
 <td>bool</td>
 <td><code>true</code></td>
@@ -343,7 +343,7 @@ that should make no network access of its own, for example a cloud image
 where <code>apt upgrade</code> updates the catalog package; the Store
 still updates the catalog on request.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>settings_hidden</code></td>
 <td>array of strings</td>
 <td><code>[]</code></td>
@@ -355,7 +355,7 @@ out by itself on a machine with no sound card and no <code>wpctl</code>.
 For an image or machine that has none of the hardware a page is for,
 usually set in the system-wide file.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>wallpaper_mode</code></td>
 <td>string</td>
 <td><code>"auto"</code></td>
@@ -372,7 +372,7 @@ windows). <code>"cells"</code>: always the <code>chafa</code> cell
 version. The picture is scaled once to the screen's pixel size and
 cropped to fill.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>colors</code></td>
 <td>string</td>
 <td><code>"auto"</code></td>
@@ -384,7 +384,7 @@ and white), <code>"16"</code>, <code>"256"</code> or
 live, no reattach. <code>TETRON_WM_COLORS</code> set for a client wins
 over this.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>console_text_size</code></td>
 <td>string</td>
 <td><code>"default"</code></td>
@@ -401,7 +401,7 @@ Display → Console text size switches it live. No effect on kmscon or
 other terminals. VTium's own Ctrl+= and Ctrl+- zoom keys change the size
 for the moment, without changing this setting.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>cast_device</code></td>
 <td>string</td>
 <td><code>""</code></td>
@@ -415,7 +415,7 @@ item is hidden without it. The cast runs in a window (catt serves the
 file from this machine until playback ends), so the Chromecast must be
 on the same LAN, and closing the window stops it.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>cast_command</code></td>
 <td>string</td>
 <td><code>""</code></td>
@@ -425,13 +425,13 @@ on the same LAN, and closing the window stops it.</td>
 is an optional addon: without casttui installed the launcher item is
 hidden and the key shows a message.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>cast_fps</code></td>
 <td>integer</td>
 <td><code>15</code></td>
 <td>Desktop cast updates per second (1 to 60).</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>dictation_enabled</code></td>
 <td>bool</td>
 <td><code>true</code></td>
@@ -440,7 +440,7 @@ stops a running provider and makes the leader keys say it is off. It is
 only shown at all when the tetron-stt addon is installed. Also
 <strong>Settings → Dictation</strong>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>dictation_command</code></td>
 <td>string</td>
 <td><code>""</code></td>
@@ -451,34 +451,34 @@ Empty uses <code>tetron-stt</code>. Started as
 <code>&lt;command&gt; serve ...</code> by the client on the first
 toggle. Optional addon: without it the leader keys show a message.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>dictation_mode</code></td>
 <td>string</td>
 <td><code>"segment"</code></td>
 <td>Starting mode: <code>segment</code> (live text, committed on pauses)
 or <code>final</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>dictation_pause</code></td>
 <td>float (seconds)</td>
 <td><code>1.2</code></td>
 <td>Silence that ends a dictated segment.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>dictation_enter_word</code></td>
 <td>string</td>
 <td><code>"make it so"</code></td>
 <td>A trailing spoken phrase that presses Enter after the text. Empty
 disables it.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>dictation_threads</code></td>
 <td>integer</td>
 <td><code>0</code></td>
 <td>CPU threads for dictation. <code>0</code> lets the provider
 choose.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>notify_popups</code></td>
 <td>bool</td>
 <td><code>true</code></td>
@@ -486,7 +486,7 @@ choose.</td>
 only in the list (leader <code>b</code>, or <code>!</code> in the
 menubar). Settings &gt; Notifications.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>notify_secs</code></td>
 <td>integer</td>
 <td><code>5</code></td>
@@ -494,7 +494,7 @@ menubar). Settings &gt; Notifications.</td>
 30 and 0. <code>0</code> keeps it until it is clicked. Critical ones
 always stay, and a sender can ask for its own time.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>notify_dbus</code></td>
 <td>string</td>
 <td><code>"auto"</code></td>
@@ -505,7 +505,7 @@ and browsers use). <code>"auto"</code>: not when <code>DISPLAY</code> or
 itself. <code>"on"</code>, <code>"off"</code>. tetron-wm never takes the
 service from a program that already has it. Applies on reload.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>image_viewer</code></td>
 <td>string</td>
 <td><code>"auto"</code></td>
@@ -518,19 +518,19 @@ included), or built-in half blocks when chafa is missing.
 reports them; <code>"cells"</code> always draws cells. In the viewer
 <code>m</code> cycles the three for that window.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>default_project_dir</code></td>
 <td>string</td>
 <td>home (<code>~</code>)</td>
 <td>Directory the working-directory picker opens at.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>show_hidden_dirs</code></td>
 <td>bool</td>
 <td><code>false</code></td>
 <td>Show hidden (dot) directories in the picker by default.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>filemanager_view</code></td>
 <td>string</td>
 <td><code>list</code></td>
@@ -538,7 +538,7 @@ reports them; <code>"cells"</code> always draws cells. In the viewer
 the default; this override key round-trips but is not yet applied at
 startup.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>recent_dirs</code></td>
 <td>list of string</td>
 <td><code>[]</code></td>
@@ -546,7 +546,7 @@ startup.</td>
 <code>~/.local/share/tetron-wm/state.toml</code>. An old value here is
 migrated once and then removed from <code>config.toml</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>desktop_enabled</code></td>
 <td>bool</td>
 <td><code>true</code></td>
@@ -554,7 +554,7 @@ migrated once and then removed from <code>config.toml</code>.</td>
 plus <code>[[desktop_pins]]</code>). Settings &gt; Appearance &gt;
 Desktop show files.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>desktop_icons</code></td>
 <td>string</td>
 <td><code>"auto"</code></td>
@@ -565,7 +565,7 @@ terminal shows Kitty graphics (VTium, kitty, Ghostty), the
 the <code>icon_style</code> glyphs, also on a terminal with graphics.
 Settings &gt; Appearance &gt; Desktop icons.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>week_start</code></td>
 <td>string</td>
 <td><code>"auto"</code></td>
@@ -575,7 +575,7 @@ settings on macOS; Sunday when it can not be read),
 <code>"sunday"</code> or <code>"monday"</code>. Settings &gt; Display
 &gt; Calendar week starts.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>desktop_scrim</code></td>
 <td>string</td>
 <td>unset (off)</td>
@@ -587,14 +587,14 @@ labels sit directly on the wallpaper (white ink). <code>"on"</code> =
 <code>#rrggbbaa</code> / named). No effect on the solid desktop.
 (Settings → Appearance → "Icon label scrim" toggles it on/off.)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>desktop_pins</code></td>
 <td>list of table</td>
 <td>none</td>
 <td>Pinned desktop shortcuts (see "App entries"); otherwise the desktop
 shows only real ~/Desktop contents.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>desktop_positions</code></td>
 <td>map</td>
 <td><code>{}</code></td>
@@ -602,7 +602,7 @@ shows only real ~/Desktop contents.</td>
 <code>~/.local/share/tetron-wm/state.toml</code>. An old value here is
 migrated once and then removed from <code>config.toml</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>assistant_command</code></td>
 <td>string</td>
 <td><code>opencode</code></td>
@@ -610,13 +610,13 @@ migrated once and then removed from <code>config.toml</code>.</td>
 lists the agents from the app catalog and <code>assistant_agent</code>),
 else a command line split on spaces.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>assistant_args</code></td>
 <td>list of string</td>
 <td><code>[]</code></td>
 <td>Extra arguments passed to the assistant CLI.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>assistant_agent</code></td>
 <td>list of tables</td>
 <td><code>[]</code></td>
@@ -632,7 +632,7 @@ else a command line split on spaces.</td>
 catalog agent overrides it field by field; a new <code>id</code> adds an
 agent.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>assistant_mcp</code></td>
 <td>bool</td>
 <td><code>false</code></td>
@@ -640,7 +640,7 @@ agent.</td>
 agent is told to start <code>tetron-wm mcp</code>, which runs only while
 the agent does. Off removes the files it wrote.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>assistant_cwd</code></td>
 <td>string</td>
 <td>unset</td>
@@ -653,41 +653,41 @@ agent gets the briefing through its catalog <code>briefing</code> entry
 <code>--append-system-prompt-file</code>; pi:
 <code>--append-system-prompt</code>), never a file in your folder.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>assistant_code_dir</code></td>
 <td>string</td>
 <td><code>~/code</code></td>
 <td>Folder the assistant clones and builds suite code in; also the Files
 sidebar Code entry.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>assistant_mode</code></td>
 <td>string</td>
 <td><code>"panel"</code></td>
 <td>How the assistant opens: <code>panel</code> (right-docked) or
 <code>window</code> (floating).</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>apps</code></td>
 <td>list of table</td>
 <td><code>[]</code></td>
 <td>Apps auto-started at launch and shown in the taskbar (see "App
 entries").</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>launcher</code></td>
 <td>list of table</td>
 <td><code>[]</code></td>
 <td>Apps offered in the launcher/spotlight; falls back to
 <code>apps</code> when empty.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>default_apps</code></td>
 <td>map string→string</td>
 <td>built-in</td>
 <td>File-role → handler command map, for "open with".</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>open_with</code></td>
 <td>map string→list of strings</td>
 <td>none</td>
@@ -701,7 +701,7 @@ your own tools here, for example <code>video = ["casttui"]</code>. Each
 entry is a command line and the file path is added as the last argument.
 They also appear in Settings → Default Apps.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>dock_badges</code></td>
 <td>map string→string</td>
 <td>claude=orange, kilo=yellow</td>
@@ -709,7 +709,7 @@ They also appear in Settings → Default Apps.</td>
 (case-insensitive substring of the app name or command) mapped to a
 named color or <code>#rrggbb</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>screenshot_dir</code></td>
 <td>string</td>
 <td><code>""</code></td>
@@ -717,14 +717,14 @@ named color or <code>#rrggbb</code>.</td>
 or launcher → tetron-wm → Screenshot. Empty uses <code>~/Pictures</code>
 if it exists, else <code>$HOME</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>web_home</code></td>
 <td>string</td>
 <td><code>"https://lite.duckduckgo.com/lite/"</code></td>
 <td>Start page for text web browsers launched with no URL (w3m exits at
 once without one). Empty launches them bare.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>screensaver</code></td>
 <td>string</td>
 <td><code>"black"</code></td>
@@ -734,7 +734,7 @@ once without one). Empty launches them bare.</td>
 <code>z</code> or <code>tetron-wm screensaver</code>), there is no idle
 timer.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>log_level</code></td>
 <td>string</td>
 <td><code>"info"</code></td>
@@ -752,7 +752,7 @@ Edit, applied at once. Before 0.15.6 the log was
 <code>debug.log.1</code> (after any rotated files already there), where
 it lasts three rotations.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>power_menu</code></td>
 <td>bool</td>
 <td><code>true</code></td>
@@ -760,7 +760,7 @@ it lasts three rotations.</td>
 <code>false</code> removes it and refuses the actions everywhere, for
 machines that must stay up (remote servers).</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>power_commands</code></td>
 <td>table of action → command or list</td>
 <td>built-in chain</td>
@@ -770,14 +770,14 @@ a list tried in order until one succeeds; it replaces the built-in chain
 (systemd, elogind, sudo/doas, busybox). An empty list hides the
 action.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>leader</code></td>
 <td>string</td>
 <td><code>"ctrl+space"</code></td>
 <td>Leader chord, <code>ctrl+&lt;key&gt;</code>. Needs
 <code>tetron-wm reload</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>keys</code></td>
 <td>table of action → key or list</td>
 <td>built-in</td>
@@ -787,7 +787,7 @@ Setting an action replaces its default keys. Every action and its
 defaults are in the "Leader keys" table below. An entry with no valid
 key is ignored and logged.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>clipboard_history</code></td>
 <td>bool</td>
 <td><code>true</code></td>
@@ -795,7 +795,7 @@ key is ignored and logged.</td>
 <code>Ctrl+Shift+C</code>, mouse selections, the <code>clip</code> CLI).
 Browse it from the menubar clipboard segment.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>clipboard_persist</code></td>
 <td>bool</td>
 <td><code>true</code></td>
@@ -803,33 +803,33 @@ Browse it from the menubar clipboard segment.</td>
 <code>~/.local/share/tetron-wm/clipboard-history.jsonl</code> (mode
 0600). <code>false</code> keeps it in memory only.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>clipboard_record_selection</code></td>
 <td>bool</td>
 <td><code>true</code></td>
 <td>Record mouse text selections in the history, not just explicit
 copies.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>clipboard_history_size</code></td>
 <td>int</td>
 <td><code>100</code></td>
 <td>Maximum unpinned history entries.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>clipboard_item_max_kb</code></td>
 <td>int</td>
 <td><code>256</code></td>
 <td>Entries larger than this many KB are not recorded.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>clipboard_ttl_secs</code></td>
 <td>int</td>
 <td><code>0</code></td>
 <td>Expire unpinned entries after this many seconds; <code>0</code>
 never expires.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>clipboard_ignore_apps</code></td>
 <td>list of string</td>
 <td><code>[]</code></td>
@@ -837,7 +837,7 @@ never expires.</td>
 contains one of these (case-insensitive) is focused, e.g. password
 managers.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>clipboard_shims</code></td>
 <td>string</td>
 <td><code>"auto"</code></td>
@@ -847,7 +847,7 @@ shims on the <code>PATH</code> of launched apps so they use this
 clipboard: <code>auto</code> (only when there is no display),
 <code>on</code>, <code>off</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>clipboard_fake_display</code></td>
 <td>bool</td>
 <td><code>false</code></td>
@@ -857,7 +857,7 @@ display variable is set (Neovim) use the shims. Programs that test for a
 desktop session (<code>xdg-open</code>, GUI toolkits) then think one
 exists, so it is off by default.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>clipboard_gui_bridge</code></td>
 <td>string</td>
 <td><code>"auto"</code></td>
@@ -865,7 +865,7 @@ exists, so it is off by default.</td>
 <code>auto</code> (when a display exists), <code>on</code>,
 <code>off</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>clipboard_osc52_read</code></td>
 <td>string</td>
 <td><code>"focused"</code></td>
@@ -873,7 +873,7 @@ exists, so it is off by default.</td>
 <code>focused</code> (only the focused window), <code>always</code>,
 <code>never</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>tray_placement</code></td>
 <td>table of segment → string</td>
 <td>see meaning</td>
@@ -887,7 +887,7 @@ overflowing into the ⓘ menu when space runs out). Defaults:
 <code>info</code>, the rest <code>auto</code>. A CPU or memory reading
 of 90% or more shows on the bar anyway.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>tray_tools</code></td>
 <td>map string→string or list</td>
 <td>built-in</td>
@@ -922,51 +922,51 @@ instead; without calcurse the clock popover shows
 <code>desktop_pins</code> are arrays of tables. Each entry's fields:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Field</th>
 <th>Type</th>
 <th>Meaning</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>name</code></td>
 <td>string</td>
 <td>Label shown in the titlebar and taskbar.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>command</code></td>
 <td>string</td>
 <td>Executable to run (or a <code>@builtin</code> like
 <code>@files</code>, <code>@store</code>).</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>args</code></td>
 <td>list of string</td>
 <td>Arguments for the command.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>category</code></td>
 <td>string</td>
 <td>Grouping shown in the launcher menu.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>requires_cwd</code></td>
 <td>bool</td>
 <td>Prompt for a working directory before launching.</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>cwd</code></td>
 <td>string</td>
 <td>Fixed working directory to start in.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>cli</code></td>
 <td>bool</td>
 <td>Wrap a CLI tool so its window does not exit instantly (gives it a
 shell).</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>root</code></td>
 <td>bool</td>
 <td>Run it with <code>sudo</code> (or <code>doas</code>), which asks for
@@ -976,7 +976,7 @@ Unset: apps the catalog knows to need root (<code>iftop</code>,
 <code>powertop</code>, <code>cfdisk</code>) do, when the entry has no
 <code>args</code>. Not read for <code>[[apps]]</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>warn</code></td>
 <td>string</td>
 <td>Confirmation text shown before launching (for destructive
@@ -1076,168 +1076,168 @@ default keys. A key is a single character or <code>space</code>,
 <code>up</code>, <code>down</code>, <code>backspace</code>.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Action</th>
 <th>Default keys</th>
 <th>Does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>spotlight</code></td>
 <td><code>space</code></td>
 <td>spotlight search</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>launcher</code></td>
 <td><code>l</code>, <code>enter</code></td>
 <td>app menu (launcher)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>maximize</code></td>
 <td><code>m</code>, <code>M</code></td>
 <td>maximize focused window</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>minimize</code></td>
 <td><code>n</code>, <code>N</code></td>
 <td>minimize focused window</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>focus_next</code></td>
 <td><code>tab</code></td>
 <td>focus the next window (Tab again keeps cycling)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>focus_prev</code></td>
 <td><code>backtab</code></td>
 <td>focus the previous window (Shift+Tab)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>windows</code></td>
 <td><code>f</code></td>
 <td>window picker: numbered list of all windows</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>move</code></td>
 <td><code>w</code></td>
 <td>move the focused window with the arrows (r resizes, Enter done, Esc
 undo)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>volume</code></td>
 <td><code>=</code></td>
 <td>volume popover: Left/Right level, m mute, Down + Enter opens the
 mixer</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>close</code></td>
 <td><code>esc</code></td>
 <td>close focused window (asks first for app windows)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>snap_left</code></td>
 <td><code>[</code>, <code>left</code></td>
 <td>snap left half</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>snap_right</code></td>
 <td><code>]</code>, <code>right</code></td>
 <td>snap right half</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>store</code></td>
 <td><code>S</code></td>
 <td>app store</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>settings</code></td>
 <td><code>,</code></td>
 <td>settings</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>activity</code></td>
 <td><code>A</code></td>
 <td>activity monitor</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>assistant</code></td>
 <td><code>*</code></td>
 <td>the ✦ AI Assistant: open, show or hide (as the menubar ✦
 button)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>clipboard</code></td>
 <td><code>C</code></td>
 <td>clipboard history</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>select</code></td>
 <td><code>x</code>, <code>y</code></td>
 <td>select mode: drag selects text even in mouse-capturing apps
 (one-shot)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>copy</code></td>
 <td><code>c</code></td>
 <td>copy the mouse selection to the clipboard (Ctrl+Shift+C)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>paste</code></td>
 <td><code>v</code>, <code>p</code></td>
 <td>paste the clipboard into the focused app (Ctrl+Shift+V)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>help</code></td>
 <td><code>?</code>, <code>h</code></td>
 <td>shortcut help</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>rename</code></td>
 <td><code>r</code>, <code>R</code></td>
 <td>rename focused window</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>tile</code></td>
 <td><code>t</code></td>
 <td>tile all windows into the grid</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>auto_tile</code></td>
 <td><code>T</code></td>
 <td>toggle auto-tile</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>screensaver</code></td>
 <td><code>z</code></td>
 <td>start the screensaver (any key or mouse wakes it)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>dictate</code></td>
 <td><code>d</code></td>
 <td>dictation: start or stop listening (needs the tetron-stt addon)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>dictate_mode</code></td>
 <td><code>D</code></td>
 <td>dictation: switch between live segments and one final pass</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>cast</code></td>
 <td><code>o</code></td>
 <td>cast the desktop to the Chromecast (stops it while casting)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>screenshot</code></td>
 <td><code>s</code></td>
 <td>save a screenshot (PNG) of the whole screen</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>detach</code></td>
 <td><code>q</code></td>
 <td>detach (apps keep running)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>shutdown</code></td>
 <td><code>Q</code></td>
 <td>quit tetron-wm (closes every app)</td>
@@ -1320,101 +1320,101 @@ out is inherited (see each row), so a theme can be three lines. An
 invalid value is logged and the inherited one is kept.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Key</th>
 <th>Colors</th>
 <th>If unset</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>desktop_bg</code></td>
 <td>the desktop behind the windows (and the plain desktop when
 <code>wallpaper = "none"</code>)</td>
 <td><code>base</code> theme</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>window_bg</code></td>
 <td>window body and terminal background</td>
 <td><code>base</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>title_focus</code>, <code>title_blur</code></td>
 <td>title bar of the focused / other windows</td>
 <td><code>base</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>title_fg</code></td>
 <td>title bar text</td>
 <td><code>base</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>border</code></td>
 <td>window frame</td>
 <td><code>base</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>shadow</code></td>
 <td>window shadow (alpha sets its strength; <code>#00000000</code> is
 none)</td>
 <td><code>base</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>ctrl_fg</code></td>
 <td>the minimize / maximize glyphs</td>
 <td><code>base</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>close_fg</code></td>
 <td>the close glyph and destructive-button fill</td>
 <td><code>base</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>menubar_bg</code>, <code>dock_bg</code></td>
 <td>top bar, taskbar</td>
 <td><code>base</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>text</code></td>
 <td>body, menu and terminal text</td>
 <td><code>base</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>dim</code></td>
 <td>secondary text, hints</td>
 <td><code>base</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>accent</code></td>
 <td>highlighted labels, panel button text, fill of the Show Desktop
 button</td>
 <td><code>base</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>active_bg</code></td>
 <td>selection: menu highlight, panel buttons, focused taskbar item</td>
 <td><code>base</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>success</code></td>
 <td>status text that is good: installed, verified, switched on, update
 available</td>
 <td>dark green, or a deeper green when <code>window_bg</code> is
 light</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>error</code></td>
 <td>status text that is bad: errors, low-contrast warning, kill</td>
 <td><code>close_fg</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>accent_fg</code></td>
 <td>text drawn on a fill of <code>accent</code> (the Show Desktop
 button)</td>
 <td>white, or black when white would be unreadable on
 <code>accent</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>icon_fg</code></td>
 <td>desktop icon labels over a wallpaper picture (on the
 <code>desktop_scrim</code>)</td>

@@ -45,59 +45,59 @@ quoted where they appear and are to be replaced by "collection". The
 <h2 id="1-where-the-app-lists-come-from">1. Where the app lists come
 from</h2>
 <p>All catalog files and the collections are in tetron-appstore (<a
-href="https://github.com/tetronos/tetron-appstore);">https://github.com/tetronos/tetron-appstore);</a>
+href="https://github.com/tetronos/tetron-appstore">https://github.com/tetronos/tetron-appstore</a>);
 tetron-wm has no app list of its own.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>File (tetron-appstore)</th>
 <th>Written by</th>
 <th>Read by</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>apps/&lt;id&gt;.toml</code></td>
 <td>hand edits, one file per app, plus the import and match scripts
 (<code>scripts/match_brew.py</code>,
 <code>scripts/match_lang_recipes.py</code>)</td>
 <td><code>scripts/build_catalog.py</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>collections/&lt;name&gt;.toml</code> (<code>desktop</code>,
 <code>essentials</code>, <code>recommended</code>,
 <code>extras</code>)</td>
 <td>hand edits, one app id per line</td>
 <td><code>scripts/build_catalog.py</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>sources/awesome-tuis.json</code>,
 <code>sources/terminaltrove.json</code></td>
 <td><code>scripts/import_awesome_tuis.py</code>,
 <code>scripts/import_terminaltrove.py</code></td>
 <td><code>scripts/new_apps_report.py</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>sources/repology.json</code>,
 <code>sources/releases.json</code></td>
 <td><code>scripts/match_repology.py</code>,
 <code>scripts/match_releases.py</code></td>
 <td><code>scripts/build_catalog.py</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>assets/catalog.json</code></td>
 <td><code>scripts/build_catalog.py</code></td>
 <td>compiled into tetron-appstore and tetron-wm (the
 <code>tetron-catalog</code> library); published by each
 <code>catalog-*</code> release</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>assets/suite-apps.txt</code></td>
 <td><code>scripts/build_catalog.py</code></td>
 <td>the suite installer (published with the catalog); carried in the
 catalog as <code>suite_apps</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>packaging/&lt;collection&gt;.toml</code> Recommends</td>
 <td><code>scripts/build_catalog.py</code></td>
 <td><code>tetron-wm-essentials</code>, <code>-recommended</code>,
@@ -356,48 +356,48 @@ second run installs nothing new.</p>
 <h2 id="5-how-installed-is-decided">5. How "installed" is decided</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Check</th>
 <th>Suite installer and Settings</th>
 <th>Store</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>a command</td>
 <td>on PATH, or in <code>~/.local/bin</code>, <code>/usr/sbin</code>,
 <code>/sbin</code></td>
 <td>on PATH (<code>~/.local/bin</code> is added to PATH at start)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>a|b</code></td>
 <td>any of them</td>
 <td>n/a</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>consolefonts</code></td>
 <td>a file in <code>/usr/share/consolefonts</code> or
 <code>/usr/lib/kbd/consolefonts</code></td>
 <td>n/a</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>font=NAME</code></td>
 <td><code>fc-list</code> has it (else DejaVu Sans Mono files)</td>
 <td>n/a</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>nerd-font</code></td>
 <td><code>fc-list</code> has a Nerd Font (else the symbols font
 files)</td>
 <td>n/a</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>yt-dlp</code></td>
 <td><code>~/.local/bin/yt-dlp</code> only (the uv copy; a distribution's
 falls behind the sites)</td>
 <td>on PATH</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>helpers</td>
 <td><code>tetron-wm-startpage</code> present</td>
 <td>n/a</td>

@@ -49,36 +49,36 @@ below keeps it.</li>
 <h2 id="table">Table</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Key after leader</th>
 <th>Action name (for <code>[keys]</code>)</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>space</code></td>
 <td><code>spotlight</code></td>
 <td>Spotlight search overlay: type to filter apps, up and down to move,
 Enter to launch</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>l</code>, <code>enter</code></td>
 <td><code>launcher</code></td>
 <td>Open the app menu (the cascading launcher, the same as clicking the
 top-left button)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>m</code>, <code>M</code></td>
 <td><code>maximize</code></td>
 <td>Maximize or restore the focused window</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>n</code>, <code>N</code></td>
 <td><code>minimize</code></td>
 <td>Minimize the focused window to the taskbar</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>tab</code></td>
 <td><code>focus_next</code></td>
 <td>Focus and raise the next window in taskbar order, wrapping.
@@ -87,13 +87,13 @@ After it, bare <code>Tab</code> / <code>Shift+Tab</code> keep cycling
 without the leader; Enter or Esc ends the cycle, any other key ends it
 and goes to the app</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>backtab</code></td>
 <td><code>focus_prev</code></td>
 <td>Same as <code>focus_next</code>, backwards (leader then
 <code>Shift+Tab</code>)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>f</code></td>
 <td><code>windows</code></td>
 <td>Window picker: a numbered list of every window, minimized ones
@@ -102,7 +102,7 @@ included. Up/Down, <code>Tab</code>/<code>Shift+Tab</code> or
 <code>9</code> focuses (and restores) that window, Esc or <code>q</code>
 closes, a click picks a row</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>w</code></td>
 <td><code>move</code></td>
 <td>Keyboard move mode for the focused window: the title shows a hint,
@@ -113,7 +113,7 @@ puts the window back exactly as it was (a maximized window comes back
 maximized), a click also ends it. Other keys are ignored while it is
 on</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>=</code></td>
 <td><code>volume</code></td>
 <td>Open the menubar volume popover (leader <code>=</code> again closes
@@ -123,7 +123,7 @@ Enter opens the mixer program, Esc closes. The same keys work when the
 popover was opened with a click. It changes the volume of the machine
 tetron-wm runs on (over ssh, the remote one)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>-</code></td>
 <td><code>brightness</code></td>
 <td>Open the menubar brightness popover (leader <code>-</code> again
@@ -133,135 +133,135 @@ closes. Only on a machine with a backlight (a laptop panel); elsewhere
 there is no brightness segment and the key does nothing. Settings &gt;
 Display has the same control</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>i</code></td>
 <td><code>info</code></td>
 <td>Info menu: session, version, tray details; arrows and Enter open
 Sessions, Screensaver, Logs, Shortcuts, Settings; Esc closes</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>b</code></td>
 <td><code>notifications</code></td>
 <td>List of notifications: arrows and Enter open one, the last row
 clears all; Esc closes</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>esc</code></td>
 <td><code>close</code></td>
 <td>Close the focused window (app windows ask for confirmation first;
 built-in panels close at once)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>[</code>, <code>left</code></td>
 <td><code>snap_left</code></td>
 <td>Snap the focused window to the left half of the screen</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>]</code>, <code>right</code></td>
 <td><code>snap_right</code></td>
 <td>Snap the focused window to the right half of the screen</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>t</code></td>
 <td><code>tile</code></td>
 <td>Tile all windows into the grid once</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>H</code></td>
 <td><code>show_desktop</code></td>
 <td>Show the desktop: minimize every window; again brings back the ones
 it minimized (the menubar button right of the assistant)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>.</code></td>
 <td><code>context_menu</code></td>
 <td>Right-click menu for the selected file in Files, or on the desktop
 when no window is focused; arrows and Enter pick, Esc closes</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>T</code></td>
 <td><code>auto_tile</code></td>
 <td>Toggle auto-tile mode (new windows re-tile the grid
 automatically)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>1</code> to <code>9</code></td>
 <td>none (fixed)</td>
 <td>Send the focused window to grid cell N (row-major, 1-based)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>r</code>, <code>R</code></td>
 <td><code>rename</code></td>
 <td>Rename the focused window</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>S</code></td>
 <td><code>store</code></td>
 <td>Open the app store</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>,</code></td>
 <td><code>settings</code></td>
 <td>Open Settings</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>A</code></td>
 <td><code>activity</code></td>
 <td>Open the activity monitor</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>*</code></td>
 <td><code>assistant</code></td>
 <td>Open, show or hide the ✦ AI Assistant (as the menubar ✦ button)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>C</code></td>
 <td><code>clipboard</code></td>
 <td>Open the clipboard history popover</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>x</code>, <code>y</code></td>
 <td><code>select</code></td>
 <td>Select mode: the next mouse drag selects text even in apps that
 capture the mouse (one shot)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>c</code></td>
 <td><code>copy</code></td>
 <td>Copy the mouse selection to the clipboard (same as Ctrl+Shift+C
 where the terminal allows it)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>v</code>, <code>p</code></td>
 <td><code>paste</code></td>
 <td>Paste the clipboard into the focused app (same as Ctrl+Shift+V)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>z</code></td>
 <td><code>screensaver</code></td>
 <td>Start the screensaver (any key or mouse wakes it; effect from
 <code>screensaver</code> in the config)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>d</code></td>
 <td><code>dictate</code></td>
 <td>Dictation: start or stop listening. Needs the optional tetron-stt
 addon; the live text shows on the bottom line and the finished text is
 typed into the focused window</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>D</code></td>
 <td><code>dictate_mode</code></td>
 <td>Dictation: switch between live segments and one final pass</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>u</code></td>
 <td><code>guests</code></td>
 <td>Who watches this desktop (<code>tetron-wm attach -r</code>): a menu
 to remove a guest or all. The red <code>WATCHING</code> marker in the
 menubar opens it too</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>o</code></td>
 <td><code>cast</code></td>
 <td>Cast the desktop to the Chromecast (<code>cast_device</code>,
@@ -269,24 +269,24 @@ through casttui or catt); casting already: stop it. The red
 <code>CAST n</code> marker in the menubar is clickable and stops it
 too</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>s</code></td>
 <td><code>screenshot</code></td>
 <td>Save a PNG screenshot of the whole composited screen to
 <code>screenshot_dir</code> (default <code>~/Pictures</code>, else
 <code>$HOME</code>)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>?</code>, <code>h</code></td>
 <td><code>help</code></td>
 <td>Show the shortcut help screen</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>q</code></td>
 <td><code>detach</code></td>
 <td>Detach the client; the daemon and all apps keep running</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>Q</code></td>
 <td><code>shutdown</code></td>
 <td>Shut down the daemon (all apps close)</td>
@@ -296,14 +296,14 @@ too</td>
 <h2 id="planned">Planned</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Key after leader</th>
 <th>Action name</th>
 <th>What it will do</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>(to be chosen)</td>
 <td><code>screen_dump</code></td>
 <td>Save a cell dump of the screen (<code>.ansi</code> and
@@ -317,25 +317,25 @@ too</td>
 own <code>[keys]</code> overrides change this).</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Type</th>
 <th>Free</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>lowercase</td>
 <td><code>a e g j k</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td>uppercase</td>
 <td><code>B E F G I J K L O P U V W X Y Z</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>digit</td>
 <td><code>0</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td>symbols</td>
 <td>`` ` ; ' / \ ! @ # $ % ^ &amp; * ( ) _ + { }</td>
 </tr>

@@ -59,7 +59,7 @@ full screen helper (<code>--fullscreen</code> /
 <h2 id="by-feature">By feature</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Feature</th>
 <th>Program</th>
 <th>Without it</th>
@@ -67,14 +67,14 @@ full screen helper (<code>--fullscreen</code> /
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Image wallpaper</td>
 <td><code>chafa</code></td>
 <td>Plain colored desktop</td>
 <td>Renders the picture as colored cells, so it works on every terminal.
 <a href="https://hpjansson.org/chafa/">chafa</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Image viewer on terminals without Kitty graphics (bare console,
 kmscon, tmux, ssh)</td>
 <td><code>chafa</code></td>
@@ -83,7 +83,7 @@ kmscon, tmux, ssh)</td>
 Terminals with Kitty graphics show the real image either way. <a
 href="https://hpjansson.org/chafa/">chafa</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Video in a window</td>
 <td><code>mpv</code></td>
 <td>Videos open only in a GUI player, if there is one</td>
@@ -91,7 +91,7 @@ href="https://hpjansson.org/chafa/">chafa</a></td>
 terminal, kmscon and the bare console included. Fedora: from RPM Fusion.
 <a href="https://mpv.io/">mpv</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Text editor in Open with…</td>
 <td><code>fresh</code></td>
 <td>Other editors on the list (nvim, vim, nano, …)</td>
@@ -103,7 +103,7 @@ which picks .deb, .rpm, AUR, …); macOS
 <code>brew install fresh-editor</code>. <a
 href="https://github.com/sinelaw/fresh">fresh</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>PDFs in the built-in viewer</td>
 <td><code>pdftoppm</code>, <code>pdfinfo</code>, <code>pdftotext</code>
 (package <code>poppler-utils</code>; <code>poppler</code> on Arch and
@@ -115,7 +115,7 @@ terminal, the real page with Kitty graphics); the text view uses
 (Store) appear in Open with…, and <code>fbgs</code> (with fbi and
 ghostscript) gives full screen on a plain console.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Cast to Chromecast (right-click on video, audio and images)</td>
 <td><code>catt</code></td>
 <td>No Cast to Chromecast item</td>
@@ -124,7 +124,7 @@ device with <code>cast_device</code>. Not in distro repositories:
 <code>uv tool install catt</code>. <a
 href="https://github.com/skorokithakis/catt">catt</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Compress and Encrypt (right-click on files and folders)</td>
 <td><code>7z</code> (package <code>p7zip-full</code>, <code>7zip</code>
 or <code>p7zip</code>; <code>7zz</code> and <code>7za</code> also work),
@@ -137,7 +137,7 @@ Also opens AES zips that unzip can not. 7z derives its key quickly, so
 use a long password. <a href="https://www.7-zip.org/">7-Zip</a>, <a
 href="https://github.com/FiloSottile/age">age</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Cast remote control (Open with… on video and audio)</td>
 <td><code>casttui</code></td>
 <td>Not listed in Open with…</td>
@@ -146,7 +146,7 @@ a Chromecast can not play.
 <code>uv tool install git+https://github.com/tetronos/casttui</code>. <a
 href="https://github.com/tetronos/casttui">casttui</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Installing catt and casttui</td>
 <td><code>uv</code></td>
 <td>Install them another way (pipx)</td>
@@ -156,7 +156,7 @@ Homebrew: package <code>uv</code>; Debian and Ubuntu:
 <code>curl -LsSf https://astral.sh/uv/install.sh | sh</code>. <a
 href="https://docs.astral.sh/uv/">uv</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Web Browser in the launcher (Web)</td>
 <td><code>tetron-wm-startpage</code>, <code>tetron-ladybird</code> or
 <code>w3m</code></td>
@@ -175,7 +175,7 @@ used). An older <code>bookmarks.txt</code> is converted once and kept.
 if you still use it, adds to the same file. A stdlib Python 3 script
 from <code>scripts/tetron-wm-startpage</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>AI Mode in the launcher (AI)</td>
 <td><code>tetron-aimode</code>, a Gemini API key</td>
 <td>No AI Mode entry</td>
@@ -188,7 +188,7 @@ the first run asks for it and saves it to
 grounding) needs billing. A stdlib Python 3 script from
 <code>scripts/tetron-aimode</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Full screen video, images and PDFs under kmscon</td>
 <td><code>mpv</code> (video), <code>fbi</code> or <code>fim</code>
 (images; mpv over DRM is used instead when there is no
@@ -203,14 +203,14 @@ console without the helper)</td>
 to it through logind, runs the program, switches back. No sudo;
 <code>--uninstall</code> removes it.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Mouse on a bare Linux console</td>
 <td><code>gpm</code></td>
 <td>No mouse on a raw VT</td>
 <td>Not needed under kmscon or in a GUI terminal.
 <code>sudo apt install gpm &amp;&amp; sudo systemctl enable --now gpm</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Colors, mouse and pictures on a bare console</td>
 <td><code>vtium</code> (Debian 13+, Ubuntu 24.04+ amd64, Arch), else
 <code>kmscon</code> (maintained Aetf fork)</td>
@@ -220,14 +220,14 @@ to it through logind, runs the program, switches back. No sudo;
 <a
 href="SETUP_tetron-wm_bare_console_vtium_kmscon.html">SETUP_tetron-wm_bare_console_vtium_kmscon.md</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Volume (menubar, leader <code>=</code>, Settings → Sound)</td>
 <td><code>wpctl</code> (PipeWire, package <code>wireplumber</code>)</td>
 <td>Volume shows no level and can not change; Settings says so</td>
 <td>Also lists and switches outputs (HDMI, headphones, speakers). macOS
 uses its built-in <code>osascript</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Volume mixer row</td>
 <td><code>wiremix</code>, else <code>pulsemixer</code>,
 <code>ncpamixer</code>, <code>alsamixer</code></td>
@@ -238,34 +238,34 @@ uses its built-in <code>osascript</code>.</td>
 <code>alsa-utils</code>. Change the order with
 <code>[tray_tools] volume</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Wi-Fi segment</td>
 <td><code>nmcli</code> (NetworkManager)</td>
 <td>No Wi-Fi control; the network address still shows</td>
 <td>macOS uses <code>networksetup</code>. The popover's Open row prefers
 <code>wlctl</code>, <code>nmtui</code>, <code>iwctl</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Bluetooth segment</td>
 <td><code>bluetoothctl</code> (BlueZ)</td>
 <td>No Bluetooth control</td>
 <td>macOS: <code>blueutil</code>. The Open row prefers
 <code>bluetui</code> (in the Store).</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Battery details</td>
 <td><code>upower</code></td>
 <td>The battery percentage still shows</td>
 <td>The Open row prefers <code>jolt</code>. macOS uses
 <code>pmset</code>.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>CPU and memory popovers</td>
 <td><code>htop</code> or <code>btop</code></td>
 <td>Falls back to <code>top</code></td>
 <td>Change with <code>[tray_tools] cpu</code>.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Desktop clipboard sync</td>
 <td><code>wl-copy</code> / <code>wl-paste</code> (Wayland) or
 <code>xclip</code> (X11)</td>
@@ -273,7 +273,7 @@ uses its built-in <code>osascript</code>.</td>
 <td>Only matters on a desktop session; over ssh and on a bare console
 tetron-wm's own clipboard is used.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Add Remote with a password</td>
 <td><code>sshpass</code></td>
 <td>Add Remote asks you to type the password in its terminal
@@ -283,7 +283,7 @@ instead</td>
 <code>openssh-client</code>, usually preinstalled) are needed for
 Systems and remote Files.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Icons and symbols drawn correctly</td>
 <td>DejaVu Sans Mono (<code>fonts-dejavu-core</code>, Fedora
 <code>dejavu-sans-mono-fonts</code>, Arch <code>ttf-dejavu</code>)</td>
@@ -296,7 +296,7 @@ to switch your terminal font. kmscon uses it directly
 (<code>install-kmscon.sh</code> installs it with Terminus). macOS needs
 nothing.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Richer icons</td>
 <td>A Symbols Nerd Font</td>
 <td>Use <code>icon_style = "auto"</code> (default), which needs no
@@ -304,7 +304,7 @@ special font</td>
 <td>Only for <code>icon_style = "nerd"</code>. The suite installer can
 install it.</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Dictation (leader <code>d</code> and <code>D</code>,
 <code>MIC</code> in the menubar)</td>
 <td><code>tetron-stt</code> (from the Store) and its models (Settings,
@@ -315,7 +315,7 @@ needed</td>
 hears into the focused window; no speech code in tetron-wm. <a
 href="https://github.com/tetronos/tetron-stt">tetron-stt</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Cast the desktop (leader <code>o</code>, launcher Cast desktop,
 <code>tetron-wm cast</code>)</td>
 <td><code>casttui</code> (<code>sudo apt install casttui</code> from the
@@ -325,7 +325,7 @@ tetronos repository)</td>
 serves the page and controls the Chromecast; tetron-wm opens no port. <a
 href="https://tetronos.github.io/casttui/">casttui</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Screenshots (leader <code>s</code>, launcher Screenshot,
 <code>tetron-wm screenshot</code>)</td>
 <td>A PSF console font in <code>/usr/share/consolefonts</code> (Debian
@@ -335,14 +335,14 @@ Arch <code>terminus-font</code>)</td>
 <td>Draws the screen with the console font into a PNG. Most installs
 already have it; minimal cloud and container images do not.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Real images in windows</td>
 <td>A terminal with the Kitty graphics protocol (Kitty, Ghostty,
 WezTerm)</td>
 <td>Images are drawn as cells instead</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>AI assistant (✦)</td>
 <td><code>opencode</code>, or another agent CLI (Claude Code, Codex, pi,
 Antigravity CLI, Hermes, any command)</td>
@@ -353,7 +353,7 @@ GitHub's sha256 digest) and Settings → Updates keeps it current. Pick
 another agent in Settings → AI → Agent; a missing one opens its Store
 entry. <a href="https://github.com/anomalyco/opencode">opencode</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Store (leader <code>S</code>)</td>
 <td><code>tetron-appstore</code></td>
 <td>Opening the Store opens a window that installs it</td>
@@ -361,13 +361,13 @@ entry. <a href="https://github.com/anomalyco/opencode">opencode</a></td>
 into <code>~/.local/bin</code> (suite installer, or that window). <a
 href="https://github.com/tetronos/tetron-appstore">tetron-appstore</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Updates from Settings</td>
 <td><code>curl</code></td>
 <td>Update manually with the install command</td>
 <td>Downloads the latest release.</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Mesh VPN segment</td>
 <td><code>tetron</code> and <code>tetron-tui</code></td>
 <td>No VPN segment</td>
