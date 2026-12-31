@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to limit ssh logins to chosen networks · tetron-wm</title>
+<link rel="icon" href="images/icon.svg">
+<style>
+:root { color-scheme: light dark; --bg:#fff; --fg:#1f2328; --muted:#59636e; --line:#d1d9e0; --code:#f6f8fa; --link:#0969da; }
+@media (prefers-color-scheme: dark) { :root { --bg:#0d1117; --fg:#e6edf3; --muted:#9198a1; --line:#3d444d; --code:#161b22; --link:#58a6ff; } }
+body { margin:0 auto; max-width:60rem; padding:1.5rem 1rem 4rem; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,sans-serif; }
+nav { color:var(--muted); margin-bottom:1.5rem; } a { color:var(--link); }
+h1,h2 { border-bottom:1px solid var(--line); padding-bottom:.3rem; line-height:1.25; }
+code,pre { font-family:ui-monospace,monospace; font-size:.88em; background:var(--code); border-radius:4px; }
+code { padding:.15em .35em; overflow-wrap:anywhere; } pre { padding:.8rem 1rem; overflow-x:auto; } pre code { padding:0; font-size:1em; overflow-wrap:normal; }
+table { border-collapse:collapse; display:block; overflow-x:auto; } th,td { border:1px solid var(--line); padding:.35rem .7rem; text-align:left; vertical-align:top; }
+img { max-width:100%; }
+</style>
+</head>
+<body>
+<nav><a href="https://tetronos.github.io/">tetronos</a> / <a href="index.html">tetron-wm</a></nav>
+<h1 id="how-to-limit-ssh-logins-to-chosen-networks">How to limit ssh
+logins to chosen networks</h1>
+<p>By default anyone who has a key or a password can log in to a machine
+over ssh, from everywhere. <strong>Settings &gt; SSH Access</strong>
+changes that: only the networks you tick may log in, for example your
+tetron mesh, your home network and Tailscale. The ssh server refuses
+everybody else before the login.</p>
+<p>It needs Linux with systemd, the OpenSSH server and
+<code>sudo</code>.</p>
+<h2 id="turn-it-on">Turn it on</h2>
+<ol type="1">
+<li>Attach to the desktop the way you normally do, over ssh or at the
+machine.</li>
+<li>Open <strong>Settings</strong> (<code>Ctrl+Space</code>, then
+<code>,</code>) and go to <strong>SSH Access</strong>.</li>
+<li>Change <strong>Who may log in over ssh</strong> to <em>only these
+networks</em>. tetron, the LAN and Tailscale are ticked if the machine
+has them.</li>
+<li>Tick or untick networks. <strong>Add IP range</strong> takes an
+address or a range such as <code>192.168.1.0/24</code>.</li>
+<li>Press Enter on <strong>Apply</strong>. A window opens, asks for your
+<code>sudo</code> password and makes the change.</li>
+<li><strong>Within 10 minutes</strong>, open a second ssh connection to
+the machine and run <code>tetron-wm attach -c</code> there. Settings now
+shows that a new login works. Press <strong>Keep</strong>.</li>
+</ol>
+<p>Leave the first terminal open until you have pressed Keep.</p>
+<p>If you do nothing, the machine goes back to what it was after 10
+minutes, or at a reboot. That is on purpose: when the new list locks you
+out, you only have to wait. <strong>Revert now</strong> goes back at
+once.</p>
+<p>Apply refuses a list that does not contain the address you are
+connected from.</p>
+<h2 id="the-networks">The networks</h2>
+<table>
+<thead>
+<tr>
+<th>Row</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tetron mesh</td>
+<td>all tetron networks this machine has joined</td>
+</tr>
+<tr>
+<td>LAN</td>
+<td>the network of the default route</td>
+</tr>
+<tr>
+<td>Tailscale</td>
+<td>all Tailscale addresses</td>
+</tr>
+<tr>
+<td>ZeroTier, VPN</td>
+<td>other private networks</td>
+</tr>
+<tr>
+<td>VM network, Docker, Bridge</td>
+<td>virtual machines and containers on this machine, one row for
+each</td>
+</tr>
+<tr>
+<td>an IP range</td>
+<td>typed by you</td>
+</tr>
+</tbody>
+</table>
+<p>The list saves addresses, not names. When you join another wifi, it
+is not allowed just because it is your LAN now: the row says that it has
+other addresses, and Enter takes them over.</p>
+<p>The machine's own console always works and needs no row.</p>
+<h2 id="from-a-shell">From a shell</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tetron-wm ssh-access status</code></td>
+<td>the list, whether this login is in it, and the networks of this
+machine</td>
+</tr>
+<tr>
+<td><code>tetron-wm ssh-access keep</code></td>
+<td>keep a change; run it in a new ssh login or at the machine</td>
+</tr>
+<tr>
+<td><code>tetron-wm ssh-access revert</code></td>
+<td>go back to what was before the change, now</td>
+</tr>
+<tr>
+<td><code>tetron-wm ssh-access off</code></td>
+<td>let everybody log in again</td>
+</tr>
+<tr>
+<td><code>tetron-wm ssh-access script</code></td>
+<td>print the script that runs as root</td>
+</tr>
+</tbody>
+</table>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li><strong>It counts for every use of ssh</strong> on this machine:
+also <code>scp</code>, <code>sftp</code>, <code>git</code> and
+<code>rsync</code>.</li>
+<li><strong>Connections that are open stay open.</strong> The list
+counts for new logins. Remove somebody who watches your desktop in the
+<code>WATCHING</code> menu (leader <code>u</code>).</li>
+<li><strong>Tick more than one way in.</strong> If only tetron and
+Tailscale are ticked and both are down, nobody can log in over ssh, and
+you need the machine's own console.</li>
+<li><strong>The same addresses elsewhere.</strong> Many home networks
+use <code>192.168.1.0/24</code>. On a laptop that travels, untick
+LAN.</li>
+<li><strong>A rented server</strong> has the provider's private network
+as its LAN. Untick it unless you trust it.</li>
+<li><strong>Any ssh port.</strong> The list counts on every port the ssh
+server listens on.</li>
+<li><strong>Port forwarding on a router</strong> works when the router
+passes on the real address of the other side. If it puts its own address
+there, everybody from outside looks like your LAN and gets in when LAN
+is ticked. <code>echo $SSH_CONNECTION</code> in such a login shows the
+address that counts, first in the line.</li>
+<li><strong>A second ssh server</strong> on this machine, such as
+Dropbear, does not read this rule.</li>
+<li><strong>Jump hosts.</strong> The address that counts is that of the
+last machine before this one.</li>
+<li><strong>Tailscale SSH</strong> answers logins itself and does not
+ask the ssh server, so this list does not count for it (<a
+href="https://tailscale.com/kb/1193/tailscale-ssh">Tailscale
+SSH</a>).</li>
+<li><strong>It does not replace ssh keys.</strong> Everybody in the
+ticked networks can still try to log in.</li>
+</ul>
+<h2 id="add-a-firewall">Add a firewall</h2>
+<p>This setting refuses the login, but others can still reach the ssh
+server. A firewall drops them earlier, which also helps if the ssh
+server itself has a security hole, and keeps failed logins out of the
+log. tetron-wm never changes firewall rules; add them yourself if you
+want them.</p>
+<p>Take the ranges from <code>tetron-wm ssh-access status</code>, and
+your ssh port if it is not 22. <strong>First allow, then block</strong>,
+keep a second ssh connection open while you do it, and allow the other
+services of the machine too, because these firewalls block everything
+that is not allowed.</p>
+<p>With <a
+href="https://manpages.ubuntu.com/manpages/noble/en/man8/ufw.8.html">ufw</a>
+(Ubuntu, Debian):</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ufw allow from 192.168.1.0/24 to any port 22 proto tcp</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ufw allow from 100.64.0.0/10 to any port 22 proto tcp</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ufw status numbered      <span class="co"># delete a rule that allows ssh from anywhere: sudo ufw delete NUMBER</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> ufw enable</span></code></pre></div>
+<p>With <a
+href="https://firewalld.org/documentation/man-pages/firewall-cmd.html">firewalld</a>
+(Fedora):</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> firewall-cmd <span class="at">--permanent</span> <span class="at">--add-rich-rule</span><span class="op">=</span><span class="st">&#39;rule family=&quot;ipv4&quot; source address=&quot;192.168.1.0/24&quot; port port=&quot;22&quot; protocol=&quot;tcp&quot; accept&#39;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> firewall-cmd <span class="at">--permanent</span> <span class="at">--add-rich-rule</span><span class="op">=</span><span class="st">&#39;rule family=&quot;ipv4&quot; source address=&quot;100.64.0.0/10&quot; port port=&quot;22&quot; protocol=&quot;tcp&quot; accept&#39;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> firewall-cmd <span class="at">--permanent</span> <span class="at">--remove-service</span><span class="op">=</span>ssh</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> firewall-cmd <span class="at">--reload</span></span></code></pre></div>
+<p>When you change the ssh port or the ticked networks, change these
+rules too. On a tetron machine, leave UDP port 43737 open for the mesh.
+<strong>tui-firewall</strong> in the Store shows and changes the rules
+of both in the terminal.</p>
+<h2 id="what-it-writes">What it writes</h2>
+<ul>
+<li><code>/etc/tetron-wm/ssh-access.toml</code>: the list.</li>
+<li><code>/etc/ssh/sshd_config.d/10-tetron-wm-ssh-access.conf</code>:
+the rule for the ssh server (<a
+href="https://man.openbsd.org/sshd_config#Match">sshd_config,
+Match</a>). Your <code>sshd_config</code> is not changed.</li>
+<li><code>/var/lib/tetron-wm/ssh-access/</code>: the state before a
+change, and a copy of the script.</li>
+</ul>
+<p><code>apt remove tetron-wm</code> keeps the rule, so that ssh does
+not open to everybody by surprise. <code>apt purge tetron-wm</code>
+removes it. If you installed tetron-wm without apt, run
+<code>tetron-wm ssh-access off</code> before you delete it.</p>
+</body>
+</html>

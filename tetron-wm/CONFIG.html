@@ -349,11 +349,11 @@ still updates the catalog on request.</td>
 <td><code>[]</code></td>
 <td>Settings pages to leave out of the sidebar, by name
 (<code>"Display"</code>, <code>"Cast"</code>, <code>"Dictation"</code>,
-<code>"App Collections"</code>, any page except About; case does not
-matter). Up and Down, Page keys and clicks skip them. Sound is also left
-out by itself on a machine with no sound card and no <code>wpctl</code>.
-For an image or machine that has none of the hardware a page is for,
-usually set in the system-wide file.</td>
+<code>"App Collections"</code>, <code>"SSH Access"</code>, any page
+except About; case does not matter). Up and Down, Page keys and clicks
+skip them. Sound is also left out by itself on a machine with no sound
+card and no <code>wpctl</code>. For an image or machine that has none of
+the hardware a page is for, usually set in the system-wide file.</td>
 </tr>
 <tr>
 <td><code>wallpaper_mode</code></td>
@@ -1606,6 +1606,21 @@ label = &quot;NewThing&quot;
 command = &quot;newthing&quot;
 ## Inspect what happened: the in-app Logs viewer, or
 tail -n 50 ~/.local/state/tetron-wm/debug.log</code></pre>
+<h3 id="ssh-access">SSH access</h3>
+<p>Which networks may log in over ssh is a setting of the machine and
+not of a user, so it is not in <code>config.toml</code>. Set it in
+<strong>Settings &gt; SSH Access</strong> (<a
+href="HOWTO_tetron-wm_limit_ssh_logins_to_chosen_networks.html">how-to</a>),
+which writes <code>/etc/tetron-wm/ssh-access.toml</code> and the
+matching rule for the ssh server:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode toml"><code class="sourceCode toml"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">mode</span> <span class="op">=</span> <span class="st">&quot;only&quot;</span>            <span class="co"># or &quot;anyone&quot;; without the file: anyone</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="kw">[[network]]</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="dt">name</span> <span class="op">=</span> <span class="st">&quot;LAN&quot;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="dt">ranges</span> <span class="op">=</span> <span class="op">[</span><span class="st">&quot;192.168.1.0/24&quot;</span><span class="op">]</span></span></code></pre></div>
+<p>A list written by hand counts only for tetron-wm itself: it then
+refuses to start or join a desktop, but the ssh login still works.</p>
 <h2 id="notes">Notes</h2>
 <ul>
 <li>Changes take effect on the next tetron-wm launch, or after
