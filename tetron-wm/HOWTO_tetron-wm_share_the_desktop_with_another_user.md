@@ -10,12 +10,12 @@ Use it to help somebody, to work on a problem together, or to continue on the la
 2. The other person runs this on their own computer, where `host` is the computer with the desktop and `user` the account that runs it:
 
 ```
-ssh -t user@host tetron-wm attach -r --as Anna
+ssh -t -C user@host tetron-wm attach -r --as Anna
 ```
 
 3. The host sees a red `ANNA WATCHING` in the menubar.
 
-`-t` is needed because ssh gives a command no terminal by default. After a plain `ssh user@host`, type `tetron-wm attach -r` in the shell.
+`-t` is needed because ssh gives a command no terminal by default. `-C` compresses the connection: text and colours need much less data, pictures only a little less. After a plain `ssh user@host`, type `tetron-wm attach -r` in the shell.
 
 ## Watch or control
 

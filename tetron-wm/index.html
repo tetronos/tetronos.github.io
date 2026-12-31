@@ -212,12 +212,12 @@ Ctrl+Space q    -> detach
   <h2>One desktop, several people.</h2>
   <p class="lede">Let somebody watch your running desktop from their own terminal, or hand them control. Over ssh or on the same computer, with no extra program and no extra port.</p>
   <div class="two">
-    <div class="good"><h3>Watch</h3><pre>$ ssh -t user@host tetron-wm attach -r --as Anna
+    <div class="good"><h3>Watch</h3><pre>$ ssh -t -C user@host tetron-wm attach -r --as Anna
 
 arrows, wheel, drag  -> move the view
 f                    -> follow the typing
 q                    -> leave</pre></div>
-    <div class="good"><h3>Take control</h3><pre>$ ssh -t user@host tetron-wm attach -c --as Ben
+    <div class="good"><h3>Take control</h3><pre>$ ssh -t -C user@host tetron-wm attach -c --as Ben
 
 the other terminal   -> stays and watches
 t (there)            -> takes control back

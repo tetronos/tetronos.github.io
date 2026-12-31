@@ -561,8 +561,11 @@ Desktop show files.</td>
 <td>How desktop icons draw. <code>"auto"</code> and
 <code>"graphics"</code>: picture icons and photo thumbnails where the
 terminal shows Kitty graphics (VTium, kitty, Ghostty), the
-<code>icon_style</code> glyphs elsewhere. <code>"cells"</code>: always
-the <code>icon_style</code> glyphs, also on a terminal with graphics.
+<code>icon_style</code> glyphs elsewhere. In black and white
+(<code>colors = "mono"</code>) <code>"auto"</code> draws the glyphs and
+<code>"graphics"</code> still the pictures. The file type icons in Files
+follow this too. <code>"cells"</code>: always the
+<code>icon_style</code> glyphs, also on a terminal with graphics.
 Settings &gt; Appearance &gt; Desktop icons.</td>
 </tr>
 <tr>
@@ -1261,7 +1264,7 @@ tetron-wm attach -d
 ## Take control, and the other terminal stays and watches (t there takes it back).
 tetron-wm attach -c
 ## Only watch a session, from another computer (how-to: HOWTO_tetron-wm_share_the_desktop_with_another_user.md).
-ssh -t user@host tetron-wm attach -r --as Anna
+ssh -t -C user@host tetron-wm attach -r --as Anna
 ## A separate workspace side by side with the default one.
 tetron-wm -s work
 ## Any command can target a session.

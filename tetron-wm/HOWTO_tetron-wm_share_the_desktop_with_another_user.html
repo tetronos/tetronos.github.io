@@ -38,13 +38,15 @@ and for a video call see <code>tetron-wm share</code> there.</p>
 <code>host</code> is the computer with the desktop and <code>user</code>
 the account that runs it:</li>
 </ol>
-<pre><code>ssh -t user@host tetron-wm attach -r --as Anna</code></pre>
+<pre><code>ssh -t -C user@host tetron-wm attach -r --as Anna</code></pre>
 <ol start="3" type="1">
 <li>The host sees a red <code>ANNA WATCHING</code> in the menubar.</li>
 </ol>
 <p><code>-t</code> is needed because ssh gives a command no terminal by
-default. After a plain <code>ssh user@host</code>, type
-<code>tetron-wm attach -r</code> in the shell.</p>
+default. <code>-C</code> compresses the connection: text and colours
+need much less data, pictures only a little less. After a plain
+<code>ssh user@host</code>, type <code>tetron-wm attach -r</code> in the
+shell.</p>
 <h2 id="watch-or-control">Watch or control</h2>
 <table>
 <thead>
